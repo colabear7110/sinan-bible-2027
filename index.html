@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612100745">
+<link rel="manifest" href="./manifest.webmanifest?v=202612100753">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -512,7 +512,10 @@ function myStats() {
   const ps = pOpen.filter(function (p) { return S.checks[p.day]; }).length;
   return { U: U, c: c, pct: U ? Math.round(c / U * 100) : 0, missed: missed, total: c, wrote: wrote, ps: ps, pU: pOpen.length };
 }
-function cache() { if (S.session) store.set('cache_' + S.session.id, { me: S.me, checks: S.checks, notes: S.notes }); }
+function cache() { if (S.session) store.set('cache_' + S.session.id, { me: S.me, checks: S.checks }); }
+/* 묵상 기록은 서버·시트에 보내지 않고 이 휴대폰(브라우저)에만 저장합니다. 로그아웃해도 지우지 않습니다. */
+function saveLocalNotes() { if (S.session) store.set('notes_' + S.session.id, S.notes); }
+function loadLocalNotes(old) { S.notes = store.get('notes_' + S.session.id) || (old && old.notes) || {}; }
 function whereText(o) { return o ? [o.parish, o.district].filter(Boolean).join(' · ') : ''; }
 
 /* ───────────────────── 주소(URL) 다루기 ─────────────────────
@@ -553,14 +556,15 @@ async function boot() {
   if (!S.session) return renderAuth();
   setUrlLogin(S.session);
   const c = store.get('cache_' + S.session.id);
-  if (c) { S.me = c.me; S.checks = c.checks || {}; S.notes = c.notes || {}; renderShell(); }
+  loadLocalNotes(c);
+  if (c) { S.me = c.me; S.checks = c.checks || {}; renderShell(); }
   else $('#app').innerHTML = '<div class="loading"><div class="spin"></div>로그인 중…</div>';
   refreshState();
 }
 async function refreshState() {
   try {
     const st = await call('state', { id: S.session.id, token: S.session.token });
-    S.me = st.me; S.checks = st.checks || {}; S.notes = st.notes || {};
+    S.me = st.me; S.checks = st.checks || {};
     cache(); renderShell();
   } catch (e) {
     if (cleanErr(e) === 'AUTH') { logout(true); return; }
@@ -624,7 +628,7 @@ function renderAuth() {
     btn.disabled = true; $('#authErr').textContent = '';
     try {
       const s = await call(authMode, args);
-      S.session = s; store.set('session', s); setUrlLogin(s);
+      S.session = s; store.set('session', s); setUrlLogin(s); loadLocalNotes();
       S.me = { name: s.name, parish: s.parish, district: s.district };
       S.tab = 'today'; renderShell(); refreshState();
     } catch (err) { $('#authErr').textContent = cleanErr(err); btn.disabled = false; }
@@ -723,7 +727,7 @@ function readingHTML(d) {
     '<div class="sec-t med">묵상 질문</div><div class="med">' + qs(d.med, 'm') + '</div>' +
     '<div class="sec-t">나의 기록</div><p class="small muted" style="margin:2px 0 0">오늘 말씀을 읽으며 새롭게 나에게 다가오는 것이나 나의 생각을 적어봅시다.</p>' +
     '<textarea rows="3" data-note="' + d.day + '" data-k="t" placeholder="자유롭게 적어 보세요">' + h(note.t || '') + '</textarea>' +
-    '<div class="save-state" id="ss-' + d.day + '">기록은 본인만 볼 수 있어요</div>';
+    '<div class="save-state" id="ss-' + d.day + '">기록은 이 휴대폰에만 저장돼요</div>';
 }
 function psalmHTML(p) {
   const ch = [];
@@ -739,7 +743,7 @@ function psalmHTML(p) {
     checkBtnHTML(p, S.checks[p.day], p.date <= today()) +
     '<div class="sec-t med">이번 주 붙든 한 구절</div><p class="small muted" style="margin:2px 0 0">마음에 머문 구절과 기도를 적어 두고, 주일 예배와 구역 모임에서 나눠 보세요.</p>' +
     '<textarea rows="3" data-note="' + p.day + '" data-k="t" placeholder="예) 시 1:3 시냇가에 심은 나무가…">' + h((S.notes[p.day] || {}).t || '') + '</textarea>' +
-    '<div class="save-state" id="ss-' + p.day + '">기록은 본인만 볼 수 있어요</div>';
+    '<div class="save-state" id="ss-' + p.day + '">기록은 이 휴대폰에만 저장돼요</div>';
 }
 function openPsalm(n) {
   const p = PSALMS[n - 1]; if (!p) return;
@@ -855,7 +859,7 @@ function viewMe() {
     '<div class="kpi"><div class="v">' + st.ps + '<small>/ ' + st.pU + '회</small></div><div class="k">토요일 시편 (전체 51회)</div></div></div></div>' +
     installCardHTML('me') +
     introHTML() +
-    '<div class="card"><h3>계정</h3><p class="small muted" style="margin:0 0 8px">이 휴대폰에서는 자동으로 로그인됩니다. 다른 휴대폰에서는 가입할 때와 같은 정보와 비밀번호로 로그인하면 기록이 이어져요. 묵상 기록은 목회자 현황 화면에 나오지 않아요.</p>' +
+    '<div class="card"><h3>계정</h3><p class="small muted" style="margin:0 0 8px">이 휴대폰에서는 자동으로 로그인됩니다. 다른 휴대폰에서는 가입할 때와 같은 정보와 비밀번호로 로그인하면 읽음 체크가 이어져요. 관찰·묵상 질문에 적은 답은 교회로 보내지 않고 <b>이 휴대폰에만</b> 저장돼요. 그래서 휴대폰을 바꾸면 옮겨지지 않아요.</p>' +
     (MODE === 'gas' ? '<p class="small muted" style="margin:0 0 12px">다른 분께 앱을 알려 주실 때는 지금 주소창의 주소 말고, 교회에서 받은 처음 주소를 보내 주세요. (지금 주소에는 내 로그인 정보가 들어 있어요.)</p>' : '') +
     '<button class="btn ghost small" data-act="logout">로그아웃</button></div>';
 }
@@ -910,13 +914,12 @@ function onNoteInput(el) {
   cache(); grow(el);
   const ss = $('#ss-' + day); if (ss) ss.textContent = '입력 중…';
   clearTimeout(noteTimers[day]);
-  noteTimers[day] = setTimeout(function () { saveNote(day); }, 1200);
+  noteTimers[day] = setTimeout(function () { saveNote(day); }, 500);
 }
-async function saveNote(day) {
+function saveNote(day) {
   const ss = function (t) { document.querySelectorAll('#ss-' + day).forEach(function (e) { e.textContent = t; }); };
-  ss('저장 중…');
-  try { await call('note', { id: S.session.id, token: S.session.token, day: day, note: S.notes[day] }); ss('저장됨 · 본인만 볼 수 있어요'); }
-  catch (e) { const m = cleanErr(e); if (m === 'AUTH') return logout(true); ss('저장 실패 — 연결되면 다시 시도해 주세요'); }
+  noteTimers[day] = null;
+  saveLocalNotes(); ss('저장됨 · 이 휴대폰에만 저장돼요');
 }
 function grow(el) { el.style.height = 'auto'; el.style.height = Math.max(46, el.scrollHeight + 2) + 'px'; }
 function autoGrowAll(root) { (root || document).querySelectorAll('textarea').forEach(grow); }
