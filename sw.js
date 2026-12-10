@@ -1,5 +1,5 @@
-/* 2027 성경통독 · 오프라인 저장 (빌드 202612100736) */
-const CACHE = 'sinan-bible-2027-202612100736';
+/* 2027 성경통독 · 오프라인 저장 (빌드 202612100745) */
+const CACHE = 'sinan-bible-2027-202612100745';
 const SHELL = ['./', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); });
 self.addEventListener('activate', (e) => {
