@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612100811">
+<link rel="manifest" href="./manifest.webmanifest?v=202612100813">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -791,7 +791,7 @@ function readingHTML(d) {
     '<div class="sec-t med">묵상 질문</div><div class="med">' + qs(d.med, 'm') + '</div>' +
     '<div class="sec-t">나의 기록</div><p class="small muted" style="margin:2px 0 0">오늘 말씀을 읽으며 새롭게 나에게 다가오는 것이나 나의 생각을 적어봅시다.</p>' +
     '<textarea rows="3" data-note="' + d.day + '" data-k="t" placeholder="자유롭게 적어 보세요">' + h(note.t || '') + '</textarea>' +
-    '<div class="save-state" id="ss-' + d.day + '">기록은 비밀번호로 잠가 보관돼요 · 본인만 볼 수 있어요</div>';
+    '<div class="save-state" id="ss-' + d.day + '">기록은 본인만 볼 수 있어요</div>';
 }
 function psalmHTML(p) {
   const ch = [];
@@ -807,7 +807,7 @@ function psalmHTML(p) {
     checkBtnHTML(p, S.checks[p.day], p.date <= today()) +
     '<div class="sec-t med">이번 주 붙든 한 구절</div><p class="small muted" style="margin:2px 0 0">마음에 머문 구절과 기도를 적어 두고, 주일 예배와 구역 모임에서 나눠 보세요.</p>' +
     '<textarea rows="3" data-note="' + p.day + '" data-k="t" placeholder="예) 시 1:3 시냇가에 심은 나무가…">' + h((S.notes[p.day] || {}).t || '') + '</textarea>' +
-    '<div class="save-state" id="ss-' + p.day + '">기록은 비밀번호로 잠가 보관돼요 · 본인만 볼 수 있어요</div>';
+    '<div class="save-state" id="ss-' + p.day + '">기록은 본인만 볼 수 있어요</div>';
 }
 function openPsalm(n) {
   const p = PSALMS[n - 1]; if (!p) return;
@@ -985,7 +985,7 @@ function saveNote(day) {
   const ss = function (t) { document.querySelectorAll('#ss-' + day).forEach(function (e) { e.textContent = t; }); };
   noteTimers[day] = null;
   saveLocalNotes(); ss('저장됨');
-  pushNote(day).then(function (ok) { if (ok) ss('저장됨 · 비밀번호로 잠가 보관했어요'); else if (store.get('nkey_' + S.session.id)) ss('저장됨 · 연결되면 교회에도 잠가 보관할게요'); });
+  pushNote(day);
 }
 function grow(el) { el.style.height = 'auto'; el.style.height = Math.max(46, el.scrollHeight + 2) + 'px'; }
 function autoGrowAll(root) { (root || document).querySelectorAll('textarea').forEach(grow); }
