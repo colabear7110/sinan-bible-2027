@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612100825">
+<link rel="manifest" href="./manifest.webmanifest?v=202612110457">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -369,7 +369,8 @@ function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (
 const WD = '일월화수목금토';
 function parts(iso) { const a = iso.split('-').map(Number); return { y: a[0], m: a[1], d: a[2], w: new Date(Date.UTC(a[0], a[1] - 1, a[2])).getUTCDay() }; }
 function fmtLong(iso) { const p = parts(iso); return p.y + '년 ' + p.m + '월 ' + p.d + '일 ' + WD[p.w] + '요일'; }
-function fmtMD(iso) { const p = parts(iso); return p.m + '.' + String(p.d).padStart(2, '0') + ' (' + WD[p.w] + ')'; }
+function fmtMD(iso) { const p = parts(iso); return p.m + '.' + p.d + ' (' + WD[p.w] + ')'; }
+function stampMD(v) { return String(v).replace('✓', '').trim().replace(/\b0(\d)/g, '$1'); } // '✓ 01.09' → '1.9'
 function fmtMDshort(iso) { const p = parts(iso); return p.m + '월 ' + p.d + '일'; }
 function diffDays(a, b) { const A = parts(a), B = parts(b); return Math.round((Date.UTC(B.y, B.m - 1, B.d) - Date.UTC(A.y, A.m - 1, A.d)) / 864e5); }
 function kstToday() {
@@ -856,7 +857,7 @@ function chaptersHTML(d) {
 function checkBtnHTML(d, done, open) {
   if (!open) return '<button class="checkbtn" disabled>🔒 ' + fmtMDshort(d.date) + '에 체크할 수 있어요</button>';
   return '<button class="checkbtn ' + (done ? 'done' : '') + '" data-act="check" data-day="' + d.day + '" id="cb-' + d.day + '">' +
-    (done ? (d.day > 242 ? '✓ 묵상 완료' : '✓ 읽음 완료') + ' <span class="sub">' + h(String(done).replace('✓', '').trim()) + ' · 취소하려면 누르세요</span>' : (d.day > 242 ? '시편 묵상했어요' : (d.date === today() ? '오늘 말씀 다 읽었어요' : '이 날 말씀 다 읽었어요'))) + '</button>';
+    (done ? (d.day > 242 ? '✓ 묵상 완료' : '✓ 읽음 완료') + ' <span class="sub">' + h(stampMD(done)) + ' · 취소하려면 누르세요</span>' : (d.day > 242 ? '시편 묵상했어요' : (d.date === today() ? '오늘 말씀 다 읽었어요' : '이 날 말씀 다 읽었어요'))) + '</button>';
 }
 function ytId(ref) { return /^[\w-]{11}$/.test(ref) ? ref : null; }
 function videoHTML(v, d, showDay) {
