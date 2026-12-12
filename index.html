@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612120229">
+<link rel="manifest" href="./manifest.webmanifest?v=202612120243">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -328,6 +328,17 @@ nav.tabs button.on{color:var(--coral)}
 .pick{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:calc(13.5px * var(--fs));line-height:1.45}
 .pick input{width:20px;height:20px;flex:none;margin-top:1px}.pick b{display:block;font-size:calc(13px * var(--fs))}.pick span{color:var(--muted)}.pick b{color:var(--ink)}
 .sharepv{margin-top:12px;background:var(--bg);border-radius:12px;padding:8px;max-height:42vh;overflow:auto;text-align:center}.sharepv img{width:100%;max-width:420px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.colist .colitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
+.colitem b{display:block;font-size:calc(16px * var(--fs));margin:2px 0}.colitem .ex{display:block;color:var(--muted);font-size:calc(13.5px * var(--fs));line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.chev{font-style:normal;color:var(--faint);font-size:calc(22px * var(--fs))}
+.newb{display:inline-block;padding:0 7px;border-radius:99px;background:var(--coral);color:#fff;font-size:calc(11px * var(--fs));font-weight:700;margin-left:4px}
+.newcol{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #f4d9cf;background:linear-gradient(160deg,var(--coral-soft),#fff6ef)}
+.newcol .npill{flex:none;padding:3px 10px;border-radius:99px;background:var(--coral);color:#fff;font-size:calc(12px * var(--fs));font-weight:700}
+.newcol b{flex:1;min-width:0;font-size:calc(15.5px * var(--fs));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.column .colauthor{color:var(--muted);font-weight:600;margin:0 0 14px}
+.colbody{font-size:calc(16.5px * var(--fs));line-height:1.85;word-break:keep-all}
+.colbody p{margin:0 0 14px;text-indent:.6em}.colbody h4{font-family:var(--serif);font-size:calc(17.5px * var(--fs));color:var(--pri);margin:24px 0 8px;line-height:1.5}
+nav.tabs button{position:relative}nav.tabs button.dot::after{content:'';position:absolute;top:7px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--coral);border:2px solid #fff}
 </style>
 </head>
 <body>
@@ -467,7 +478,14 @@ const Demo = (function () {
     });
     return out;
   }
+  const DEMO_COLUMN = {"id": "cdemo1", "date": "2027-03-28", "updated": "", "title": "성적표가 아닌 추천서", "author": "담임목사 정준", "body": "수능 성적표처럼 종이 한 장의 결과로 모든 과정을 평가받는 시대를 살아가며, 우리는 신앙마저 '기도 응답'이나 '삶의 성공'이라는 결과로 증명하려 할 때가 많습니다. 그러나 히브리서 11장은 믿음이 우리의 막연한 자기 확신이 아니라, 하나님의 약속이라는 견고한 실상(휘포스타시스) 위에 서는 것이라고 선언합니다. 참된 신앙에서 가장 중요한 것은 눈에 보이는 결과가 아니라, 오늘도 주님과 함께 걷는 '동행'입니다.\n\n동행의 신앙을 보여주는 세 가지 핵심\n1. 증언: 성적표가 아닌 '하나님의 추천서'를 받는 삶 (아벨)\n믿음으로 예배했던 아벨은 형의 손에 비참한 죽음을 맞이했습니다. 세상의 성적표로 보면 낙제점과 같은 결과지만, 하나님은 그를 곁에서 지켜보시며 \"의로운 자\"라고 친히 증언해 주셨습니다. 결과만 기록하는 성적표와 달리, 과정을 지켜본 이가 써주는 '추천서'처럼 하나님은 억울하고 고단한 우리의 모든 걸음을 기억하시며 친히 추천서가 되어 주십니다.\n2. 동행: 거창한 성취가 아닌 일상을 함께 걷는 기쁨 (에녹)\n에녹은 대단한 업적을 남긴 기록은 없지만, 300년 동안 하나님과 '동행'하며 하나님을 기쁘시게 했습니다. 성경이 말하는 동행은 연인이 동네 한 바퀴를 산책하듯 평범한 일상을 이리저리 함께 걷는 것입니다. 대단한 영적 체험이 없어도 기쁠 때나 슬플 때나 매일의 평범한 자리에서 주님의 손을 꼭 붙잡고 걸어가는 것 자체가 가장 귀한 믿음의 여정입니다.\n3. 나아감: 먼저 걸어 내려오신 주님의 손을 붙잡기\n하나님께 나아가는 자는 그가 계신 것을 믿어야 합니다. 비록 지금 당장 하나님이 보이지 않을지라도, 우리를 위해 하늘 보좌를 버리고 이 땅까지 걸어 내려오신 예수 그리스도께서 새롭고 산 길을 열어 주셨습니다. 성탄을 기다리는 대림절의 은혜는 우리가 애써 하늘로 올라가는 것이 아니라, 먼저 우리 곁으로 찾아와 손을 내미신 주님의 손을 맞잡고 나아가는 데 있습니다.\n\n서로의 손을 잡고 추천서를 써주는 교회\n우리 인생의 성적표가 기대와 다를지라도 낙심하지 맙시다. 서서평 선교사님이 남긴 \"성공이 아니라 섬김\"이라는 고백처럼, 하나님은 결과가 아닌 주님과 함께 걸어간 동행의 발자취를 기뻐하십니다. 교회는 서로의 결과를 평가하는 곳이 아니라, 지치고 힘든 지체의 손을 말없이 잡아주며 함께 걷는 공동체입니다. 보이지 않는 날에도 주님의 손을 굳게 붙들고, 서로의 삶에 따뜻한 추천서를 써주는 복된 성도와 교회가 되기를 축복합니다."};
   const DEMO_PUB = {"notice": {"on": true, "title": "2027 성경통독을 함께 시작해요", "body": "1월 1일(금)부터 온 교회가 함께 말씀을 읽습니다.\n매일 읽고 \"읽음 완료\"를 눌러 주세요.\n\n(미리보기용 예시 공지입니다)", "link": "", "id": "demo-1"}, "playlists": [{"row": 2, "name": "주일설교", "list": "PLhp7wkPuMcoT5rqRjnFnqn2wpaz6pIqWB", "videos": [{"id": "qqBiDIsHVRA", "title": "[주일설교] 걸어서 하늘까지 | 정준 위임목사 | #신안교회", "date": "2026-12-07"}, {"id": "210ty7W8VOg", "title": "[주일설교] 예수님은 사다리로 오셨습니다 | 정준 위임목사 | #신안교회", "date": "2026-11-30"}, {"id": "vtP3AARiZwo", "title": "[주일설교] 바꿔야 사는게 아니라, 먼저 살리셔서 바뀝니다 | 정준 위임목사 | #신안교회", "date": "2026-11-23"}, {"id": "DtflbQL7U3Q", "title": "[주일설교] 바람 든 무, 사랑 든 사람 | 정준 위임목사 | #신안교회", "date": "2026-11-16"}, {"id": "R645WVMJ20Y", "title": "[주일설교] 부끄러움을 아는 성도의 부끄럽지 않은 이유 | 정준 위임목사 | #신안교회", "date": "2026-11-09"}, {"id": "jxzyoCpt1hs", "title": "[주일설교] 나는 버려도, 주님은 거두십니다 | 정준 위임목사 | #신안교회", "date": "2026-11-02"}, {"id": "g6n5pIZDuMU", "title": "[주일설교] 머물러야 자유합니다 | 정준 위임목사 | #신안교회", "date": "2026-10-26"}, {"id": "S9R5nRdLTNg", "title": "[주일설교] 이웃, '찾기'와 '되기' 사이에서 | 정준 위임목사 | #신안교회", "date": "2026-10-19"}]}, {"row": 3, "name": "설교 요약", "list": "PLhp7wkPuMcoRmnLfIiM8rVAX__KuqK5dH", "videos": [{"id": "21m5zVNf_-o", "title": "[#설교요약] 2026-12-06 | 걸어서 하늘까지 | SERMON OVERVIEW", "date": "2026-12-08"}, {"id": "BIWde-yayhY", "title": "[#설교요약] 2026-11-29 | 예수님은 사다리로 오셨습니다 | SERMON OVERVIEW", "date": "2026-12-01"}, {"id": "b3ek-lxybvc", "title": "[#설교요약] 2026-11-22 |  바꿔야 사는게 아니라, 먼저 살리셔서 바뀝니다 | SERMON OVERVIEW", "date": "2026-11-25"}, {"id": "5DtRakPqzgA", "title": "[#설교요약] 2026-11-15 | 바람 든 무, 사랑 든 사람 | SERMON OVERVIEW", "date": "2026-11-17"}, {"id": "W9soA6A4VrM", "title": "[#설교요약] 2026-11-08 | 부끄러움을 아는 성도의 부끄럽지 않은 이유 | SERMON OVERVIEW", "date": "2026-11-10"}, {"id": "SSkMoVp3HKw", "title": "[#설교요약] 2026-11-01 | 나는 버려도, 주님은 거두십니다 | SERMON OVERVIEW", "date": "2026-11-03"}, {"id": "3ZTFigfW_uU", "title": "[#설교요약] 2026-10-25 | 머물러야 자유합니다 | SERMON OVERVIEW", "date": "2026-10-28"}, {"id": "aDxtBiHXhDM", "title": "[#설교요약] 2026-10-18 | 이웃, '찾기'와 '되기' 사이에서 | SERMON OVERVIEW", "date": "2026-10-20"}]}]};
+  function colSort(a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1); }
+  function pubOut() {
+    load(); if (!db.pub) db.pub = JSON.parse(JSON.stringify(DEMO_PUB)); if (!db.pub.columns) db.pub.columns = [DEMO_COLUMN];
+    const t = today();
+    return { notice: db.pub.notice, playlists: db.pub.playlists, columns: db.pub.columns.filter(function (c) { return c.date <= t; }).sort(colSort) };
+  }
   function load() { if (db) return; db = store.get('demo_db'); if (!db || db.v !== 4) { db = seed(); save(); } }
   function save() { store.set('demo_db', db); }
   function today() { return demoToday(); }
@@ -476,20 +494,33 @@ const Demo = (function () {
   function dist(d) { d = String(d || '').replace(/\s+/g, ''); return /^\d+$/.test(d) ? d + '구역' : d; }
   function out(id) { const m = db.members[id]; return { id: id, token: m.token, name: m.name, parish: m.parish, district: m.district }; }
   const H = {
-    config: function () { load(); return { church: '신안교회', title: '2027 신안교회 성경통독', parishes: PARISHES, districtParishes: WITH_D, testToday: '', pub: db.pub || (db.pub = JSON.parse(JSON.stringify(DEMO_PUB))) }; },
+    config: function () { load(); return { church: '신안교회', title: '2027 신안교회 성경통독', parishes: PARISHES, districtParishes: WITH_D, testToday: '', pub: pubOut() }; },
+    column: function (a) {
+      if (a.password !== ADMIN_PW) throw new Error('관리자 비밀번호가 맞지 않아요.');
+      pubOut(); const cs = db.pub.columns;
+      if (a.op === 'del') db.pub.columns = cs.filter(function (c) { return c.id !== a.id; });
+      else {
+        if (!String(a.title || '').trim()) throw new Error('칼럼 제목을 적어 주세요.');
+        if (!String(a.body || '').trim()) throw new Error('칼럼 본문을 적어 주세요.');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date || '')) throw new Error('게시일을 골라 주세요.');
+        const c = { id: a.id || 'c' + Date.now(), date: a.date, title: String(a.title).trim(), author: String(a.author || '').trim(), body: String(a.body).trim(), updated: '' };
+        const i = cs.findIndex(function (x) { return x.id === c.id; }); if (i >= 0) cs[i] = c; else cs.push(c);
+      }
+      save(); const out = pubOut(); out.allColumns = db.pub.columns.slice().sort(colSort); return out;
+    },
     notice: function (a) {
       if (a.password !== ADMIN_PW) throw new Error('관리자 비밀번호가 맞지 않아요.');
       if (a.on && !String(a.title || '').trim() && !String(a.body || '').trim()) throw new Error('공지 제목이나 내용을 적어 주세요.');
-      H.config(); db.pub.notice = { on: !!a.on, title: String(a.title || '').trim(), body: String(a.body || '').trim(), link: String(a.link || '').trim(), id: String(Date.now()) }; save(); return db.pub;
+      pubOut(); db.pub.notice = { on: !!a.on, title: String(a.title || '').trim(), body: String(a.body || '').trim(), link: String(a.link || '').trim(), id: String(Date.now()) }; save(); return pubOut();
     },
     video: function (a) {
       if (a.password !== ADMIN_PW) throw new Error('관리자 비밀번호가 맞지 않아요.');
-      H.config();
-      if (a.op === 'del') { db.pub.playlists = db.pub.playlists.filter(function (x) { return x.row !== a.row; }); save(); return db.pub; }
+      pubOut();
+      if (a.op === 'del') { db.pub.playlists = db.pub.playlists.filter(function (x) { return x.row !== a.row; }); save(); return pubOut(); }
       const m = String(a.url || '').match(/[?&]list=([\w-]{10,})/);
       if (!String(a.name || '').trim()) throw new Error('탭에 보일 이름을 적어 주세요. (예: 새벽예배)');
       if (!m) throw new Error('유튜브 재생목록 주소를 넣어 주세요. (주소에 list= 가 들어 있어요)');
-      db.pub.playlists.push({ row: Date.now(), name: String(a.name).trim(), list: m[1], videos: [] }); save(); return db.pub;
+      db.pub.playlists.push({ row: Date.now(), name: String(a.name).trim(), list: m[1], videos: [] }); save(); return pubOut();
     },
     signup: function (a) {
       const name = String(a.name || '').trim(), d = WITH_D.indexOf(a.parish) >= 0 ? dist(a.district) : '';
@@ -527,7 +558,7 @@ const Demo = (function () {
         DAYS.concat(PSALMS).forEach(function (d) { const on = !!m.checks[d.day]; bits += on ? '1' : '0'; if (on && d.date <= today() && d.date > last) last = d.date; });
         return { id: id, name: m.name, parish: m.parish, district: m.district, joined: m.joined, lastSeen: m.lastSeen, lastCheck: last, bits: bits };
       });
-      return { members: members, parishes: PARISHES, sheetUrl: '', today: today() };
+      pubOut(); return { members: members, parishes: PARISHES, sheetUrl: '', today: today(), allColumns: db.pub.columns.slice().sort(colSort) };
     },
     profile: function (a) {
       const m = auth(a), d = WITH_D.indexOf(a.parish) >= 0 ? dist(a.district) : '';
@@ -810,6 +841,7 @@ function renderTab() {
   $('#topTitle').innerHTML = titles[S.tab];
   v.innerHTML = { today: viewToday, plan: viewPlan, video: viewVideos, guide: viewGuide, me: viewMe }[S.tab]();
   autoGrowAll(v);
+  updateDots();
   if (S.tab === 'plan') { const el = $('#m-' + (S.planMonth || parts(clampToday()).m)); if (el) el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -8); }
   else window.scrollTo(0, 0);
 }
@@ -832,6 +864,7 @@ function viewToday() {
   html += '<div class="card"><div class="prog">' + ringSVG(st.pct) + '<div style="flex:1"><div class="stat"><strong>' + st.c + '</strong>/ ' + st.U + '일 읽음</div>' +
     '<div class="small muted">전체 ' + ALL + '일(토요일 시편 포함) 중 ' + st.total + '일 완료</div>' +
     '<div style="margin-top:8px">' + (st.missed.length ? '<button class="pill warn" data-act="missed">밀린 말씀 ' + st.missed.length + '일 ›</button>' : '<span class="pill">진도를 잘 따라가고 있어요 ✓</span>') + '</div></div></div></div>';
+  html += newColumnCardHTML();
   html += installCardHTML('today');
   const tr = todaysReading();
   if (tr) {
@@ -1143,7 +1176,52 @@ function noticeCardHTML() {
   const n = curNotice(); if (!n) return '';
   return '<div class="card notice noticecard">' + noticeBody(n, true) + '</div>';
 }
-function viewGuide() { return noticeCardHTML() + prefaceHTML() + introHTML(); }
+/* ── 목회 칼럼 ── */
+function columnsVisible() { return ((S.cfg && S.cfg.pub && S.cfg.pub.columns) || []).filter(function (c) { return c.date <= today(); }); }
+function colRead() { return store.get('colRead') || []; }
+function newColumn() { // 아직 안 읽은 최신 칼럼 (게시 2주 안)
+  const c = columnsVisible()[0]; if (!c) return null;
+  const t = parts(today()), d = parts(c.date);
+  const age = (Date.UTC(t.y, t.m - 1, t.d) - Date.UTC(d.y, d.m - 1, d.d)) / 864e5;
+  return age <= 14 && colRead().indexOf(c.id) < 0 ? c : null;
+}
+// 본문: 빈 줄 = 문단 나눔. 짧고 문장으로 끝나지 않는 줄은 소제목으로 보여 줍니다. ('## ' 로 시작해도 소제목)
+function colBodyHTML(body) {
+  return String(body || '').split('\n').map(function (l) {
+    const t = l.trim(); if (!t) return '';
+    if (/^##\s*/.test(t)) return '<h4>' + h(t.replace(/^##\s*/, '')) + '</h4>';
+    if (t.length <= 45 && !/[.?!。…"'”’]$|[다요죠까]$/.test(t)) return '<h4>' + h(t) + '</h4>';
+    return '<p>' + h(t) + '</p>';
+  }).join('');
+}
+function columnsHTML() {
+  const cs = columnsVisible(); if (!cs.length) return '';
+  const read = colRead(), shown = S.colAll ? cs : cs.slice(0, 3);
+  return '<div class="month"><h3>목회 칼럼</h3><span class="muted small">' + cs.length + '편</span></div><div class="list colist">' +
+    shown.map(function (c) {
+      const ex = c.body.replace(/\s+/g, ' ').slice(0, 70);
+      return '<button class="li colitem" data-act="column" data-id="' + h(c.id) + '"><div style="flex:1;min-width:0"><div class="small muted">' + fmtMD(c.date) + (c.author ? ' · ' + h(c.author) : '') +
+        (read.indexOf(c.id) < 0 ? ' <span class="newb">새 글</span>' : '') + '</div><b>' + h(c.title) + '</b><span class="ex">' + h(ex) + '…</span></div><i class="chev">›</i></button>';
+    }).join('') + '</div>' +
+    (cs.length > 3 ? '<div style="text-align:center;margin-top:8px"><button class="linkbtn" data-act="colall">' + (S.colAll ? '최근 3편만 보기' : '지난 칼럼 모두 보기 (' + cs.length + '편)') + '</button></div>' : '');
+}
+function openColumn(id) {
+  const c = columnsVisible().find(function (x) { return x.id === id; }); if (!c) return;
+  const r = colRead(); if (r.indexOf(id) < 0) { r.push(id); store.set('colRead', r.slice(-200)); }
+  $('#layer').innerHTML = '<div class="sheet" id="sheet"><div class="sheet-h"><button class="iconbtn" data-act="closesheet" aria-label="뒤로">' + ICON.back + '</button><span class="ttl">목회 칼럼</span></div>' +
+    '<div class="body"><article class="card reading column"><div class="day-meta"><span class="day-no gold">목회 칼럼</span><span>' + fmtLong(c.date) + '</span></div>' +
+    '<h2>' + h(c.title) + '</h2>' + (c.author ? '<div class="colauthor">' + h(c.author) + '</div>' : '') +
+    '<div class="colbody">' + colBodyHTML(c.body) + '</div></article></div></div>';
+  document.body.style.overflow = 'hidden';
+  const sh = $('#sheet'); if (sh) sh.scrollTop = 0;
+  updateDots();
+}
+function updateDots() { const b = document.querySelector('nav.tabs button[data-v="guide"]'); if (b) b.classList.toggle('dot', !!newColumn()); }
+function newColumnCardHTML() {
+  const c = newColumn(); if (!c) return '';
+  return '<button class="card newcol" data-act="column" data-id="' + h(c.id) + '"><span class="npill">📖 새 목회 칼럼</span><b>' + h(c.title) + '</b><i class="chev">›</i></button>';
+}
+function viewGuide() { return noticeCardHTML() + columnsHTML() + prefaceHTML() + introHTML(); }
 function cleanVidTitle(t) {
   return String(t || '').replace(/^\s*\[[^\]]*\]\s*/, '').replace(/#\S+/g, '').replace(/(\s*\|\s*)+$/, '').replace(/^(\s*\|\s*)+/, '').replace(/\s*\|\s*\|\s*/g, ' | ').trim() || String(t || '');
 }
@@ -1387,6 +1465,7 @@ function adminPubHTML() {
     '<label class="field"><span>내용</span><textarea class="inp" name="body" rows="4" maxlength="1500" placeholder="성도에게 알릴 내용">' + h(n.body || '') + '</textarea></label>' +
     '<label class="field"><span>링크 (있으면)</span><input class="inp" name="link" maxlength="300" value="' + h(n.link || '') + '" placeholder="https://"></label>' +
     '<div class="err" id="noticeErr"></div><button class="btn" type="submit" style="width:100%;margin-top:6px">공지 저장</button></form></div>' +
+    adminColumnsHTML() +
     '<div class="card"><h3 style="margin-top:0">영상 탭 재생목록</h3><p class="small muted" style="margin:0 0 8px">유튜브 재생목록 주소를 등록하면 최근 영상 15개가 자동으로 영상 탭에 나옵니다. (20분마다 새로 확인)</p>' +
     '<div class="list" style="margin-bottom:10px">' + (pls.length ? pls.map(function (p) {
       return '<div class="mem" style="cursor:default"><div class="who"><b>' + h(p.name) + '</b><small>최근 영상 ' + p.videos.length + '개</small></div><div class="spacer"></div>' +
@@ -1396,7 +1475,37 @@ function adminPubHTML() {
     '<label class="field" style="flex:2.2;margin-top:0"><span>재생목록 주소</span><input class="inp" name="url" placeholder="https://www.youtube.com/playlist?list=…"></label></div>' +
     '<div class="err" id="plErr"></div><button class="btn ghost" type="submit" style="width:100%;margin-top:6px">재생목록 추가</button></form></div>';
 }
+function adminColumnsHTML() {
+  const cs = S.admin.allColumns || [], t = S.admin.today || today(), e = AD.colEdit ? cs.find(function (c) { return c.id === AD.colEdit; }) : null;
+  return '<div class="card" id="adCol"><h3 style="margin-top:0">목회 칼럼</h3><p class="small muted" style="margin:0 0 8px">게시일이 되면 성도 화면 "안내" 탭에 올라가고, 새 글은 2주 동안 오늘 탭에 알림 카드로 보입니다. 게시일을 앞으로 정하면 그날 자동으로 올라갑니다(예약).</p>' +
+    '<div class="list" style="margin-bottom:10px">' + (cs.length ? cs.map(function (c) {
+      return '<div class="mem" style="cursor:default"><div class="who" style="min-width:0;flex:1"><b>' + h(c.title) + '</b><small>' + fmtMD(c.date) + (c.date > t ? ' · <span style="color:var(--coral)">예약</span>' : '') + (c.author ? ' · ' + h(c.author) : '') + '</small></div>' +
+        '<button class="linkbtn" data-act="coledit" data-id="' + h(c.id) + '">고치기</button>&nbsp;&nbsp;<button class="linkbtn" style="color:var(--warn)" data-act="coldel" data-id="' + h(c.id) + '">지우기</button></div>';
+    }).join('') : '<div class="empty">아직 올린 칼럼이 없어요.</div>') + '</div>' +
+    '<form id="colForm"><div class="row" style="align-items:center"><b>' + (e ? '칼럼 고치기' : '새 칼럼 쓰기') + '</b><div class="spacer"></div>' + (e ? '<button type="button" class="linkbtn" data-act="colnew">새 글 쓰기로</button>' : '') + '</div>' +
+    '<div class="row" style="gap:8px;align-items:flex-start"><label class="field" style="flex:1"><span>게시일</span><input class="inp" type="date" name="date" value="' + h(e ? e.date : t) + '"></label>' +
+    '<label class="field" style="flex:1.3"><span>글쓴이</span><input class="inp" name="author" maxlength="30" value="' + h(e ? e.author : '담임목사 정준') + '"></label></div>' +
+    '<label class="field"><span>제목</span><input class="inp" name="title" maxlength="80" value="' + h(e ? e.title : '') + '" placeholder="예) 성적표가 아닌 추천서"></label>' +
+    '<label class="field"><span>본문</span><textarea class="inp" name="body" rows="12" placeholder="주보 칼럼 등을 그대로 붙여 넣으세요. 빈 줄로 문단을 나누고, 짧은 한 줄은 소제목으로 보여요.">' + h(e ? e.body : '') + '</textarea></label>' +
+    '<div class="err" id="colErr"></div><button class="btn" type="submit" style="width:100%;margin-top:6px">' + (e ? '고친 내용 저장' : '칼럼 올리기') + '</button></form></div>';
+}
+function editColumn(id) { AD.colEdit = id; renderAdmin(); const el = $('#colForm'); if (el) el.scrollIntoView({ block: 'start' }); }
+async function delColumn(id) {
+  const c = (S.admin.allColumns || []).find(function (x) { return x.id === id; }); if (!c) return;
+  if (!confirm('"' + c.title + '" 칼럼을 지울까요? 되돌릴 수 없어요.')) return;
+  try { const r = await call('column', { password: S.adminPw, op: 'del', id: id }); S.cfg.pub = r; S.admin.allColumns = r.allColumns; if (AD.colEdit === id) AD.colEdit = ''; toast('칼럼을 지웠어요.'); renderAdmin(); }
+  catch (err) { toast(cleanErr(err)); }
+}
 function bindAdminPub() {
+  const cf = $('#colForm');
+  if (cf) cf.addEventListener('submit', async function (e) {
+    e.preventDefault(); const b = cf.querySelector('button[type=submit]'); b.disabled = true; $('#colErr').textContent = '';
+    try {
+      const r = await call('column', { password: S.adminPw, id: AD.colEdit || '', date: cf.date.value, author: cf.author.value, title: cf.title.value, body: cf.body.value });
+      S.cfg.pub = r; S.admin.allColumns = r.allColumns; const was = AD.colEdit; AD.colEdit = '';
+      toast(was ? '칼럼을 고쳤어요.' : (cf.date.value > (S.admin.today || today()) ? '예약했어요. 게시일에 올라갑니다.' : '칼럼을 올렸어요.')); renderAdmin();
+    } catch (err) { $('#colErr').textContent = cleanErr(err); b.disabled = false; }
+  });
   const nf = $('#noticeForm'), pf = $('#plForm');
   if (nf) nf.addEventListener('submit', async function (e) {
     e.preventDefault(); const b = nf.querySelector('button[type=submit]'); b.disabled = true; $('#noticeErr').textContent = '';
@@ -1537,6 +1646,11 @@ document.addEventListener('click', function (e) {
     case 'fontcycle': setFont((fontLevel() + 1) % FONT.v.length); break;
     case 'font': setFont(+t.dataset.v); break;
     case 'bible': store.set('bible', t.dataset.v); { const y = window.scrollY; renderTab(); window.scrollTo(0, y); } toast('성경 번역: ' + BIBLES[bibleVer()]); break;
+    case 'column': openColumn(t.dataset.id); break;
+    case 'colall': S.colAll = !S.colAll; renderTab(); break;
+    case 'coledit': editColumn(t.dataset.id); break;
+    case 'coldel': delColumn(t.dataset.id); break;
+    case 'colnew': editColumn(''); break;
     case 'vidseg': S.vidSeg = +t.dataset.v; renderTab(); break;
     case 'noticeseen': { const n = S.cfg.pub && S.cfg.pub.notice; if (n) store.set('noticeSeen', n.id); closeSheet(); } break;
     case 'shownotice': showNotice(); break;
