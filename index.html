@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612120419">
+<link rel="manifest" href="./manifest.webmanifest?v=202612120423">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -722,7 +722,8 @@ async function boot() {
       const r = await call('start', { id: sess0.id, token: sess0.token });
       S.cfg = r.config;
       if (r.state) S.statePromise = Promise.resolve(r.state);
-      else if (r.stateErr) { S.statePromise = Promise.reject(new Error(r.stateErr)); S.statePromise.catch(function () { }); }
+      else if (r.stateErr === 'AUTH') { S.statePromise = Promise.reject(new Error('AUTH')); S.statePromise.catch(function () { }); }
+      else if (r.stateErr) { S.statePromise = call('state', { id: sess0.id, token: sess0.token }); S.statePromise.catch(function () { }); } // 붐벼서 내 기록만 못 받았으면 따로 다시 받기
     } else S.cfg = await call('config');
   }
   catch (e) { $('#app').innerHTML = '<div class="loading">서버에 연결하지 못했어요.<br><span class="small">' + h(cleanErr(e)) + '</span><div style="margin-top:16px"><button class="btn small" onclick="location.reload()">다시 시도</button></div></div>'; return; }
