@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612120511">
+<link rel="manifest" href="./manifest.webmanifest?v=202612120517">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -347,6 +347,7 @@ nav.tabs button.on{color:var(--coral)}
 .pro-sub{text-align:center;color:var(--muted);font-size:calc(14px * var(--fs));margin-bottom:26px}
 .pro p{margin:0 0 14px}.pro .pro-hello{font-weight:700}.pro .sign{text-align:right;font-weight:700;margin-top:18px}
 .pro-go{display:block;width:calc(100% - 44px);max-width:516px;margin:10px auto 28px}
+.colitem.pinned{background:linear-gradient(160deg,#fbf7ef,#fff)}.colitem .pin{display:inline-block;letter-spacing:.18em;font-weight:700;color:#a07a32;font-size:calc(11px * var(--fs));margin-right:4px}
 .colist .colitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
 .colitem b{display:block;font-size:calc(16px * var(--fs));margin:2px 0}.colitem .ex{display:block;color:var(--muted);font-size:calc(13.5px * var(--fs));line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .chev{font-style:normal;color:var(--faint);font-size:calc(22px * var(--fs))}
@@ -1266,9 +1267,12 @@ function colBodyHTML(body) {
   }).join('');
 }
 function columnsHTML() {
-  const cs = columnsVisible(); if (!cs.length) return '';
+  const cs = columnsVisible();
   const read = colRead(), shown = S.colAll ? cs : cs.slice(0, 3);
-  return '<div class="month"><h3>목회 칼럼</h3><span class="muted small">' + cs.length + '편</span></div><div class="list colist">' +
+  return '<div class="month"><h3>목회 칼럼</h3><span class="muted small">' + (cs.length + 1) + '편</span></div><div class="list colist">' +
+    // 맨 위에 늘 고정: Prologue (교재 서문)
+    '<button class="li colitem pinned" data-act="prologue"><div style="flex:1;min-width:0"><div class="small muted"><span class="pin">PROLOGUE</span> 담임목사 정준</div><b>함께 걷는 말씀의 길</b>' +
+    '<span class="ex">' + h(PREFACE[0].slice(0, 70)) + '…</span></div><i class="chev">›</i></button>' +
     shown.map(function (c) {
       const ex = c.body.replace(/\s+/g, ' ').slice(0, 70);
       return '<button class="li colitem" data-act="column" data-id="' + h(c.id) + '"><div style="flex:1;min-width:0"><div class="small muted">' + fmtMD(c.date) + (c.author ? ' · ' + h(c.author) : '') +
@@ -1322,7 +1326,6 @@ function curStage() {
 function guideHTML() {
   const cs = curStage();
   return '<div class="month"><h3>길잡이</h3></div><div class="folds">' +
-    '<button class="fold-link" data-act="prologue"><span><b>Prologue · 함께 걷는 말씀의 길</b><small>교재 서문 · 담임목사 정준</small></span><i class="chev">›</i></button>' +
     foldHTML('한 주의 리듬', '<div class="week">' + WEEK.map(function (w) { return '<div><b>' + h(w[0]) + '</b><span><em>' + h(w[1]) + '</em> ' + h(w[2]) + '</span></div>'; }).join('') + '</div>', '월~금 통독, 토요일 시편, 주일 예배') +
     foldHTML('한 해의 흐름: 여덟 단계', '<p>신약 → 구약 → 신약의 순서로 읽습니다. 예수님의 복음으로 시작해 구약의 약속을 따라가고, 그 약속이 예수님 안에서 이루어지는 것으로 마무리합니다.</p>' +
       '<ol class="stages">' + STAGES.map(function (s, i) { return '<li class="' + (i === cs ? 'now' : i < cs ? 'done' : '') + '"><b>' + h(s.name) + (i === cs ? ' <span class="newb">지금</span>' : '') + '</b><span>' + fmtMDshort(DAYS[s.from - 1].date) + '~' + fmtMDshort(DAYS[s.to - 1].date) + ' · ' + s.from + '~' + s.to + '일차 · ' + h(s.books) + '</span></li>'; }).join('') + '</ol>',
