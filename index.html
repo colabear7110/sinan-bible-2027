@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612120423">
+<link rel="manifest" href="./manifest.webmanifest?v=202612120449">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -1447,13 +1447,27 @@ function onNoteInput(el) {
   const ss = $('#ss-' + day); if (ss) ss.textContent = '입력 중…';
   clearTimeout(noteTimers[day]);
   noteTimers[day] = setTimeout(function () { saveNote(day); }, 1000);
+  // 서버(교회 시트)로는 10초 동안 입력이 없거나 칸을 벗어날 때만 보냅니다 (서버 요청 줄이기)
+  noteDirty[day] = true;
+  clearTimeout(pushTimers[day]);
+  pushTimers[day] = setTimeout(function () { flushNote(day); }, 10000);
 }
+// 휴대폰 안에 저장 (1초 멈추면)
 function saveNote(day) {
   const ss = function (t) { document.querySelectorAll('#ss-' + day).forEach(function (e) { e.textContent = t; }); };
-  noteTimers[day] = null;
+  clearTimeout(noteTimers[day]); noteTimers[day] = null;
   saveLocalNotes(); ss('저장됨');
+}
+// 서버로 보내기
+const pushTimers = {}, noteDirty = {};
+function flushNote(day) {
+  if (noteTimers[day]) saveNote(day);
+  clearTimeout(pushTimers[day]); pushTimers[day] = null;
+  if (!noteDirty[day]) return;
+  noteDirty[day] = false;
   pushNote(day);
 }
+function flushAllNotes() { Object.keys(noteDirty).forEach(function (d) { if (noteDirty[d] || noteTimers[d]) flushNote(+d); }); }
 function grow(el) { el.style.height = 'auto'; el.style.height = Math.max(46, el.scrollHeight + 2) + 'px'; }
 function autoGrowAll(root) { (root || document).querySelectorAll('textarea').forEach(grow); }
 
@@ -1733,9 +1747,13 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('input', function (e) { if (e.target.matches('textarea[data-note]')) onNoteInput(e.target); });
 document.addEventListener('focusout', function (e) {
-  if (e.target.matches('textarea[data-note]')) { const day = +e.target.dataset.note; if (noteTimers[day]) { clearTimeout(noteTimers[day]); noteTimers[day] = null; saveNote(day); } }
+  if (!e.target.matches('textarea[data-note]')) return;
+  const day = +e.target.dataset.note, to = e.relatedTarget;
+  if (to && to.matches && to.matches('textarea[data-note="' + day + '"]')) { if (noteTimers[day]) saveNote(day); return; } // 같은 날의 다른 칸으로 옮겨 가면 휴대폰에만 저장
+  flushNote(day);
 });
-window.addEventListener('pagehide', function () { Object.keys(noteTimers).forEach(function (d) { if (noteTimers[d]) { clearTimeout(noteTimers[d]); saveNote(+d); } }); });
+window.addEventListener('pagehide', flushAllNotes);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushAllNotes(); });
 
 /* ───────────────────── 홈 화면에 앱 추가 (교회 주소로 올렸을 때) ─────────────────────
    Apps Script 주소에서는 동작하지 않으므로, API_URL 을 넣어 교회 주소(http 모드)로 올렸을 때만 보입니다. */
