@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612110457">
+<link rel="manifest" href="./manifest.webmanifest?v=202612120107">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -299,6 +299,14 @@ nav.tabs button.on{color:var(--coral)}
 .fsseg{display:flex;gap:8px}
 .fsseg button{flex:1;padding:12px 4px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer}
 .fsseg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.daynav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:14px;border-top:1px dashed var(--line)}
+.daynav button{flex:1;max-width:48%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:calc(15px * var(--fs));cursor:pointer}
+.daynav button.nx{align-items:flex-end;margin-left:auto}
+.daynav small{font-weight:400;color:var(--muted);font-size:calc(12px * var(--fs))}
+.preface p{margin:0 0 10px}.preface .sign{text-align:right;font-weight:700;margin:4px 0 0}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px;border-radius:12px;background:var(--bg);font-size:calc(13.5px * var(--fs));line-height:1.55}
+.consent input{width:22px;height:22px;flex:none;margin-top:1px}
+.consent ul{margin:6px 0 0;padding-left:16px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -349,8 +357,10 @@ const WEEK = [
   ['수요 저녁', '이사야 강해', '통독에 넣지 못한 이사야를 설교로 읽습니다.'],
   ['주일 저녁', '예레미야·애가·에스겔', '나라가 무너지고 회복되는 시대의 예언을 설교로 듣습니다.'],
 ];
-// 대한성서공회 성경플랫폼(모바일 최적화) · 새번역(RNKSV)
-const BIBLE_URL = 'https://bible.bskorea.or.kr/bible/RNKSV/';
+// 대한성서공회 성경플랫폼(모바일 최적화) · 기본 개역개정(NKRV), "나" 탭에서 새번역(RNKSV) 선택 가능
+const BIBLES = { NKRV: '개역개정', RNKSV: '새번역' };
+function bibleVer() { const v = store.get('bible'); return BIBLES[v] ? v : 'NKRV'; }
+function bibleUrl() { return 'https://bible.bskorea.or.kr/bible/' + bibleVer() + '/'; }
 const START = DAYS[0].date, END = DAYS[DAYS.length - 1].date;
 const INTRO = [
   ['중요한 것은 꺾이지 않는 마음', '성경은 하나님의 말씀을 그의 백성에게 전하고 궁극적으로 삶을 변화시키는 능력을 가진 예수님께로 우리를 인도하는 책입니다. 무엇보다 중요한 것은 처음 시작할 때의 마음이 꺾이지 않는 것입니다. 하루 이틀 빠졌다고 포기하지 말고 우선 오늘 말씀에 더 집중해 봅시다. 밀린 부분이 있다면 주말을 이용해서 보충해 봅시다.'],
@@ -359,7 +369,7 @@ const INTRO = [
   ['묵상 질문', '가장 기본적인 묵상 질문은 "오늘 말씀에서 하나님은 어떤 분인가?"와 "오늘 나에게 주시는 교훈은 무엇인가?"입니다. 다만 교훈을 찾기 위해서만 읽지 말고, 성경이 말하는 바가 무엇인지 알아가는 것이 더 중요하다는 사실을 기억합시다.'],
   ['쉬는 날과 밀린 날', '공휴일과 고난주간(3/22~27)에는 평일 통독을 쉽니다. 밀린 날이 있으면 그날 본문부터 다시 시작하세요. 밀린 부분은 짧은 본문만 읽어도 이야기의 줄기를 놓치지 않습니다.'],
   ['오늘 본문을 다 읽기 힘들 때', '통독 본문 중 꼭 읽었으면 하는 짧은 본문을 "오늘의 핵심 본문"(노란 칸)으로 정해 두었습니다. 전체 본문을 다 읽는 것이 좋으나, 어쩔 수 없는 경우에만 사용하는 최소한의 방편입니다.'],
-  ['본문 읽기', '각 날짜의 "새번역으로 본문 읽기" 버튼을 누르면 대한성서공회 홈페이지에서 해당 장의 새번역 본문이 열립니다.'],
+  ['본문 읽기', '각 날짜의 장 버튼을 누르면 대한성서공회 홈페이지에서 해당 장의 성경 본문이 열립니다. 기본은 개역개정이고, 아래 "성경 번역"에서 새번역으로 바꿀 수 있습니다.'],
   ['동영상 활용', '"바이블 프로젝트" 영상이 각 성경을 읽는 데 큰 도움이 됩니다. 해당 날짜의 영상을 앱 안에서 바로 볼 수 있습니다.'],
 ];
 
@@ -483,6 +493,17 @@ const Demo = (function () {
       });
       return { members: members, parishes: PARISHES, sheetUrl: '', today: today() };
     },
+    profile: function (a) {
+      const m = auth(a), d = WITH_D.indexOf(a.parish) >= 0 ? dist(a.district) : '';
+      if (PARISHES.indexOf(a.parish) < 0) throw new Error('교구를 선택해 주세요.');
+      if (!d && WITH_D.indexOf(a.parish) >= 0) throw new Error('구역을 입력해 주세요.');
+      m.parish = a.parish; m.district = d; save(); return { name: m.name, parish: m.parish, district: m.district };
+    },
+    withdraw: function (a) {
+      const m = auth(a);
+      if (m.pin !== a.pin) throw new Error('비밀번호가 맞지 않아요.');
+      delete db.members[a.id]; save(); return { ok: true };
+    },
     resetPin: function (a) {
       if (a.password !== ADMIN_PW) throw new Error('관리자 비밀번호가 맞지 않아요.');
       if (!/^\d{4}$/.test(a.pin || '')) throw new Error('비밀번호는 숫자 4자리입니다.');
@@ -501,7 +522,7 @@ const Demo = (function () {
 function demoToday() { return store.get('demo_today') || '2027-03-16'; }
 
 /* ───────────────────── 상태 ───────────────────── */
-const S = { cfg: null, session: null, me: null, checks: {}, notes: {}, tab: 'today', planMonth: null, admin: null, adminMode: false };
+const S = { planFilter: 'all', cfg: null, session: null, me: null, checks: {}, notes: {}, tab: 'today', planMonth: null, admin: null, adminMode: false };
 function today() {
   if (MODE === 'demo') return demoToday();
   return (S.cfg && S.cfg.testToday) || kstToday();
@@ -670,6 +691,10 @@ function fontCardHTML() {
   return '<div class="card"><h3>글자 크기</h3><p class="small muted" style="margin:0 0 10px">글자가 작게 보이면 크게 바꿔 보세요. 위쪽 <b>가가</b> 버튼으로도 바꿀 수 있어요.</p>' +
     '<div class="fsseg">' + FONT.n.map(function (n, i) { return '<button type="button" data-act="font" data-v="' + i + '" class="' + (fontLevel() === i ? 'on' : '') + '" style="font-size:' + Math.round(15 * FONT.v[i]) + 'px">' + n + '</button>'; }).join('') + '</div></div>';
 }
+function bibleCardHTML() {
+  return '<div class="card"><h3>성경 번역</h3><p class="small muted" style="margin:0 0 10px">장 버튼을 누르면 열리는 성경 번역을 고릅니다.</p>' +
+    '<div class="fsseg">' + Object.keys(BIBLES).map(function (k) { return '<button type="button" data-act="bible" data-v="' + k + '" class="' + (bibleVer() === k ? 'on' : '') + '">' + BIBLES[k] + '</button>'; }).join('') + '</div></div>';
+}
 function setFont(i) {
   applyFont(i);
   const y = window.scrollY;
@@ -695,6 +720,11 @@ function renderAuth() {
     '<label class="field" style="flex:1.1;margin-top:0"><span>교구</span><select class="inp" name="parish" required><option value="">선택</option>' + g + '</select></label>' +
     '<label class="field hidden" id="distField" style="flex:1;margin-top:0"><span>구역</span><input class="inp" name="district" maxlength="20" placeholder="예) 103구역"></label></div>' +
     '<label class="field"><span>' + (isSign ? '비밀번호 숫자 4자리 정하기' : '비밀번호 숫자 4자리') + '</span><input class="inp" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" placeholder="● ● ● ●" required></label>' +
+    (isSign ? '<label class="consent"><input type="checkbox" name="agree" required><span><b>개인정보 수집·이용에 동의합니다</b><ul>' +
+      '<li>모으는 정보: 이름, 교구, 구역, 비밀번호(암호화해 보관)</li>' +
+      '<li>쓰는 곳: 성경통독 진도 확인과 격려 (교역자만 봅니다)</li>' +
+      '<li>보관 기간: 2028년 1월 말까지, 그 뒤 모두 지웁니다</li>' +
+      '<li>질문에 적은 답은 내 비밀번호로 잠겨 교회도 볼 수 없어요</li></ul></span></label>' : '') +
     '<div class="err" id="authErr"></div>' +
     '<button class="btn" type="submit">' + (isSign ? '통독 시작하기' : '로그인') + '</button>' +
     '</form>' +
@@ -712,6 +742,7 @@ function renderAuth() {
     const f = e.target, btn = f.querySelector('button[type=submit]');
     const args = { name: f.name.value.trim(), parish: f.parish.value, district: needD(f.parish.value) ? f.district.value.trim() : '', pin: f.pin.value.trim() };
     if (!/^\d{4}$/.test(args.pin)) { $('#authErr').textContent = '비밀번호는 숫자 4자리입니다.'; return; }
+    if (f.agree && !f.agree.checked) { $('#authErr').textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
     btn.disabled = true; $('#authErr').textContent = '';
     try {
       const s = await call(authMode, args);
@@ -755,7 +786,7 @@ function viewToday() {
   if (t < START) {
     const dd = diffDays(t, START);
     html += '<div class="card" style="text-align:center"><div class="eyebrow">통독 시작까지</div><div style="font-family:var(--serif);font-size:calc(44px * var(--fs));font-weight:700;color:var(--pri);line-height:1.2;margin:6px 0">D-' + dd + '</div>' +
-      '<div class="muted">2027년 1월 1일 금요일, 1일차 마가복음으로 시작합니다.</div><div style="margin-top:10px"><span class="pill gold">1일차 · 마가복음 1:1-2:12</span></div></div>' + introHTML(true);
+      '<div class="muted">2027년 1월 1일 금요일, 1일차 마가복음으로 시작합니다.</div><div style="margin-top:10px"><span class="pill gold">1일차 · 마가복음 1:1-2:12</span></div></div>' + prefaceHTML() + introHTML(true);
     return html;
   }
   html += '<div class="card"><div class="prog">' + ringSVG(st.pct) + '<div style="flex:1"><div class="stat"><strong>' + st.c + '</strong>/ ' + st.U + '일 읽음</div>' +
@@ -815,15 +846,22 @@ function readingHTML(d) {
     '<div class="sec-t med">묵상 질문</div><div class="med">' + qs(d.med, 'm') + '</div>' +
     '<div class="sec-t">나의 기록</div><p class="small muted" style="margin:2px 0 0">오늘 말씀을 읽으며 새롭게 나에게 다가오는 것이나 나의 생각을 적어봅시다.</p>' +
     '<textarea rows="3" data-note="' + d.day + '" data-k="t" placeholder="자유롭게 적어 보세요">' + h(note.t || '') + '</textarea>' +
-    '<div class="save-state" id="ss-' + d.day + '">기록은 본인만 볼 수 있어요</div>';
+    '<div class="save-state" id="ss-' + d.day + '">기록은 본인만 볼 수 있어요</div>' +
+    dayNavHTML(d.day);
+}
+function dayNavHTML(day) {
+  const prev = DAYS[day - 2], next = DAYS[day];
+  return '<div class="daynav">' +
+    (prev ? '<button type="button" data-act="open" data-day="' + prev.day + '">‹ ' + prev.day + '일차<small>' + fmtMD(prev.date) + '</small></button>' : '<span></span>') +
+    (next ? '<button type="button" data-act="open" data-day="' + next.day + '" class="nx">' + next.day + '일차 ›<small>' + fmtMD(next.date) + (isUnlocked(next) ? '' : ' · 🔒') + '</small></button>' : '<span></span>') + '</div>';
 }
 function psalmHTML(p) {
   const ch = [];
-  for (let c = p.from; c <= p.to; c++) ch.push('<a href="' + BIBLE_URL + 'PSA.' + c + '" target="bskorea-bible">' + c + (p.verses ? '편 ' + p.verses + '절' : '편') + '<span aria-hidden="true"> ↗</span></a>');
+  for (let c = p.from; c <= p.to; c++) ch.push('<a href="' + bibleUrl() + 'PSA.' + c + '" target="bskorea-bible">' + c + (p.verses ? '편 ' + p.verses + '절' : '편') + '<span aria-hidden="true"> ↗</span></a>');
   return '<div class="day-meta"><span class="day-no gold">토요일 시편</span><span>' + fmtLong(p.date) + ' · ' + p.n + '번째</span></div>' +
     '<h2>' + h(psalmTitle(p)) + '</h2>' +
     '<div class="short"><b>렉시오 디비나</b><span>소리 내어 천천히 읽고, 마음에 머무는 한 구절을 붙듭니다.</span></div>' +
-    '<div class="chaps"><span class="chaps-t">새번역으로 본문 읽기</span><div class="chaps-l"><span class="chaps-b">시편</span>' + ch.join('') + '</div></div>' +
+    '<div class="chaps"><span class="chaps-t">' + BIBLES[bibleVer()] + '으로 본문 읽기</span><div class="chaps-l"><span class="chaps-b">시편</span>' + ch.join('') + '</div></div>' +
     '<p class="prayer">시편은 머리로 공부하는 책이 아니라, 마음으로 읊조리며 하나님과 대화하는 기도와 찬양의 노래입니다. 모든 절을 다 해석하지 않아도 좋습니다. 이번 주 내게 주시는 단 한 구절을 새길 수 있다면 그것으로 충분합니다.</p>' +
     checkBtnHTML(p, S.checks[p.day], p.date <= today()) +
     '<div class="sec-t med">렉시오 디비나, 이렇게 해 보세요</div><div class="med">' + LECTIO.map(function (x, i) {
@@ -848,9 +886,9 @@ function chaptersHTML(d) {
     const g = groups[groups.length - 1];
     if (g && g.name === c[0]) g.items.push(c); else groups.push({ name: c[0], items: [c] });
   });
-  return '<div class="chaps"><span class="chaps-t">새번역으로 본문 읽기</span>' + groups.map(function (g) {
+  return '<div class="chaps"><span class="chaps-t">' + BIBLES[bibleVer()] + '으로 본문 읽기</span>' + groups.map(function (g) {
     return '<div class="chaps-l"><span class="chaps-b">' + h(g.name) + '</span>' + g.items.map(function (c) {
-      return '<a href="' + BIBLE_URL + c[1].toUpperCase() + '.' + c[2] + '" target="bskorea-bible">' + c[2] + '장<span aria-hidden="true"> ↗</span></a>';
+      return '<a href="' + bibleUrl() + c[1].toUpperCase() + '.' + c[2] + '" target="bskorea-bible">' + c[2] + '장<span aria-hidden="true"> ↗</span></a>';
     }).join('') + '</div>';
   }).join('') + '</div>';
 }
@@ -905,18 +943,26 @@ function viewPlan() {
     (st.missed.length ? '<span class="pill warn">밀린 ' + st.missed.length + '일</span>' : '<span class="pill">밀린 말씀 없음</span>') + '</div>' +
     '<div class="bar" style="margin-top:10px"><i style="width:' + (st.total / 242 * 100) + '%"></i></div>' +
     '<div class="small muted" style="margin-top:6px">토요일 시편 ' + st.ps + ' / ' + st.pU + '회 묵상</div>' +
+    '<div class="fsseg" style="margin-top:12px"><button type="button" data-act="planfilter" data-v="all" class="' + (S.planFilter !== 'unread' ? 'on' : '') + '">전체 보기</button><button type="button" data-act="planfilter" data-v="unread" class="' + (S.planFilter === 'unread' ? 'on' : '') + '">안 읽은 날만</button></div>' +
     '<div class="seg" style="margin-top:12px">' + Object.keys(months).map(function (m) { return '<button data-act="month" data-v="' + m + '" class="' + (+m === cur ? 'on' : '') + '">' + m + '월</button>'; }).join('') + '</div></div>';
+  const unread = S.planFilter === 'unread';
+  let shown = 0;
   Object.keys(months).forEach(function (m) {
     const ds = months[m], done = ds.filter(function (d) { return S.checks[d.day] && isUnlocked(d); }).length;
-    const rows = ds.map(function (d) { return [d.date, 0, d]; })
+    let rows = ds.map(function (d) { return [d.date, 0, d]; })
       .concat(PSALMS.filter(function (p) { return parts(p.date).m === +m; }).map(function (p) { return [p.date, 1, p]; }))
       .sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]; });
+    if (unread) rows = rows.filter(function (r) { return r[2].date <= today() && !S.checks[r[2].day]; });
+    if (!rows.length) { if (unread) html += '<div id="m-' + m + '"></div>'; return; }
+    shown += rows.length;
     html += '<div class="month" id="m-' + m + '"><h3>' + m + '월</h3><span class="muted small">' + done + ' / ' + ds.length + '</span></div><div class="list">' + rows.map(function (r) {
       if (r[1]) return psalmLiHTML(r[2]);
-      const sg = STAGES.find(function (s) { return s.from === r[2].day; });
+      const sg = unread ? null : STAGES.find(function (s) { return s.from === r[2].day; });
       return (sg ? '<div class="li stage-li"><b>' + sg.no + '단계</b><div class="t">' + h(sg.name) + '<small>' + sg.from + '~' + sg.to + '일차 · ' + h(sg.books) + '</small></div></div>' : '') + liHTML(r[2]);
     }).join('') + '</div>';
   });
+  if (unread && !shown) html += '<div class="card" style="text-align:center"><b>안 읽은 날이 없어요 ✓</b><p class="muted small" style="margin:6px 0 0">지금까지 열린 말씀을 모두 읽으셨어요.</p></div>';
+  else if (unread) html += '<p class="small muted" style="margin:10px 4px 0">아직 열리지 않은 날은 빼고 보여 드려요.</p>';
   return html;
 }
 function viewVideos() {
@@ -928,6 +974,16 @@ function viewVideos() {
   else html += '<div class="card empty">아직 열린 영상이 없어요. 1월 1일에 첫 영상이 열립니다.</div>';
   if (locked.length) html += '<div class="month"><h3>다가올 영상</h3><span class="muted small">' + locked.length + '개</span></div><div class="vids">' + locked.slice(0, 4).map(function (x) { return videoHTML(x[0], x[1], true); }).join('') + '</div>';
   return html;
+}
+const PREFACE = [
+  '2027년 한 해 동안 우리는 성경을 처음부터 끝까지 하나의 이야기로 읽으려 합니다. 성경은 66권으로 나뉘어 있지만, 창조에서 새 창조까지 이어지는 하나님의 구원 이야기 하나를 들려줍니다. 이 책은 그 이야기의 줄기를 놓치지 않도록 날마다 읽을 본문과 생각할 질문을 담았습니다.',
+  '올해 통독은 “예수님을 알고 구약을 읽고, 구약을 알고 다시 예수님을 만난다”는 순서로 짜여 있습니다. 부활하신 예수님은 엠마오로 가던 제자들에게 성경 전체가 자신에 관한 이야기임을 풀어 주셨습니다. “모세와 모든 선지자의 글로 시작하여 모든 성경에 쓴 바 자기에 관한 것을 자세히 설명하시니라”(눅 24:27). 우리도 그 길을 따라 걷습니다.',
+  '혼자 읽으면 어려운 날도 있을 것입니다. 그러나 올해는 월요일부터 금요일까지 통독 교재로 공부하고, 토요일에는 시편으로 기도하며, 주일에는 그 주에 읽은 말씀을 설교로 함께 듣습니다. 온 교회가 같은 말씀을 같은 날 읽으며, 겸손히 하나님과 동행하고(미 6:8) 주님이 주시는 풍성한 생명을 누리는(요 10:10) 한 해가 되기를 기도합니다.'
+];
+function prefaceHTML() {
+  return '<div class="card preface"><div class="eyebrow">교재 서문</div><h3 style="font-family:var(--serif);font-size:calc(19px * var(--fs));margin:4px 0 10px">함께 걷는 말씀의 길</h3>' +
+    '<p><b>사랑하는 신안교회 성도 여러분,</b></p>' + PREFACE.map(function (x) { return '<p>' + h(x) + '</p>'; }).join('') +
+    '<p class="sign">담임목사 정준</p></div>';
 }
 function introHTML(open) {
   return '<div class="card intro"><h3 style="font-family:var(--serif);font-size:calc(19px * var(--fs))">2027 신안교회 성경통독은 이렇게!</h3>' +
@@ -946,11 +1002,53 @@ function viewMe() {
     '<div class="kpi"><div class="v">' + st.wrote + '<small>일</small></div><div class="k">묵상 기록한 날</div></div>' +
     '<div class="kpi"><div class="v">' + st.ps + '<small>/ ' + st.pU + '회</small></div><div class="k">토요일 시편 (전체 51회)</div></div></div></div>' +
     installCardHTML('me') +
+    prefaceHTML() +
     introHTML() +
     fontCardHTML() +
+    bibleCardHTML() +
     '<div class="card"><h3>계정</h3><p class="small muted" style="margin:0 0 8px">이 휴대폰에서는 자동으로 로그인됩니다. 다른 휴대폰에서는 가입할 때와 같은 정보와 비밀번호로 로그인하면 읽음 체크가 이어져요. 관찰·묵상 질문에 적은 답은 <b>내 비밀번호로 잠가서</b> 보관돼요. 교회에서도 열어 볼 수 없고, 휴대폰을 바꿔도 같은 비밀번호로 로그인하면 다시 보여요.</p>' +
     (MODE === 'gas' ? '<p class="small muted" style="margin:0 0 12px">다른 분께 앱을 알려 주실 때는 지금 주소창의 주소 말고, 교회에서 받은 처음 주소를 보내 주세요. (지금 주소에는 내 로그인 정보가 들어 있어요.)</p>' : '') +
-    '<button class="btn ghost small" data-act="logout">로그아웃</button></div>';
+    '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost small" data-act="profile">내 정보 고치기</button><button class="btn ghost small" data-act="logout">로그아웃</button></div>' +
+    '<p class="small muted" style="margin:14px 0 0">개인정보는 2028년 1월 말에 모두 지웁니다. 그 전에 그만두고 싶으시면 <button class="linkbtn" data-act="withdraw">탈퇴하기</button></p></div>';
+}
+
+/* ───────────────────── 내 정보 고치기 · 탈퇴 ───────────────────── */
+function openProfile() {
+  const needD = function (p) { return (S.cfg.districtParishes || []).indexOf(p) >= 0; };
+  const g = (S.cfg.parishes || []).map(function (x) { return '<option' + (S.me && S.me.parish === x ? ' selected' : '') + '>' + h(x) + '</option>'; }).join('');
+  $('#layer').innerHTML = '<div class="modal-bg" data-act="closemodal"><div class="modal" data-stop><h3>내 정보 고치기</h3>' +
+    '<p class="small muted" style="margin:0 0 6px">교구나 구역을 잘못 고르셨으면 여기서 바꿔 주세요. 이름은 교회 사무실에서 바꿔 드립니다.</p>' +
+    '<form id="profForm"><label class="field"><span>교구</span><select class="inp" name="parish" required>' + g + '</select></label>' +
+    '<label class="field' + (needD(S.me && S.me.parish) ? '' : ' hidden') + '" id="profDist"><span>구역</span><input class="inp" name="district" maxlength="20" placeholder="예) 103구역" value="' + h((S.me && S.me.district) || '') + '"></label>' +
+    '<div class="err" id="profErr"></div><div class="row" style="gap:8px;margin-top:6px"><button class="btn ghost" type="button" data-act="closemodal">취소</button><button class="btn" type="submit">저장</button></div></form></div></div>';
+  const f = $('#profForm');
+  f.parish.addEventListener('change', function () { const on = needD(f.parish.value); $('#profDist').classList.toggle('hidden', !on); if (!on) f.district.value = ''; });
+  f.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; $('#profErr').textContent = '';
+    try {
+      const r = await call('profile', { id: S.session.id, token: S.session.token, parish: f.parish.value, district: needD(f.parish.value) ? f.district.value.trim() : '' });
+      S.me = { name: r.name, parish: r.parish, district: r.district }; cache();
+      closeSheet(); renderTab(); toast('내 정보를 바꿨어요.');
+    } catch (err) { const m = cleanErr(err); if (m === 'AUTH') return logout(true); $('#profErr').textContent = m; btn.disabled = false; }
+  });
+}
+function openWithdraw() {
+  $('#layer').innerHTML = '<div class="modal-bg" data-act="closemodal"><div class="modal" data-stop><h3>탈퇴하기</h3>' +
+    '<p class="muted" style="margin:0 0 8px">탈퇴하면 교회에 저장된 <b>읽음 체크와 잠긴 묵상 기록, 가입 정보가 모두 지워지고</b> 되돌릴 수 없어요.</p>' +
+    '<form id="wdForm"><label class="field"><span>확인을 위해 비밀번호 숫자 4자리를 입력해 주세요</span><input class="inp" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" placeholder="● ● ● ●" required></label>' +
+    '<div class="err" id="wdErr"></div><div class="row" style="gap:8px;margin-top:6px"><button class="btn ghost" type="button" data-act="closemodal">취소</button><button class="btn" type="submit" style="background:var(--warn)">탈퇴하기</button></div></form></div></div>';
+  const f = $('#wdForm');
+  f.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; $('#wdErr').textContent = '';
+    try {
+      const id = S.session.id;
+      await call('withdraw', { id: id, token: S.session.token, pin: f.pin.value.trim() });
+      ['notes_', 'nkey_', 'cache_'].forEach(function (k) { store.del(k + id); });
+      closeSheet(); logout(); toast('탈퇴했어요. 그동안 함께해 주셔서 감사합니다.');
+    } catch (err) { const m = cleanErr(err); if (m === 'AUTH') return logout(true); $('#wdErr').textContent = m; btn.disabled = false; }
+  });
 }
 
 /* ───────────────────── 날짜 상세 ───────────────────── */
@@ -964,6 +1062,7 @@ function openDay(day) {
   L.innerHTML = '<div class="sheet" id="sheet"><div class="sheet-h"><button class="iconbtn" data-act="closesheet" aria-label="뒤로">' + ICON.back + '</button><span class="ttl">' + d.day + '일차 · ' + fmtMD(d.date) + '</span></div>' +
     '<div class="body"><div class="card reading">' + readingHTML(d) + '</div></div></div>';
   document.body.style.overflow = 'hidden';
+  const sh = $('#sheet'); if (sh) sh.scrollTop = 0;
   autoGrowAll(L);
 }
 function closeSheet() { $('#layer').innerHTML = ''; document.body.style.overflow = ''; }
@@ -1193,6 +1292,10 @@ document.addEventListener('click', function (e) {
     case 'logout': logout(); break;
     case 'fontcycle': setFont((fontLevel() + 1) % FONT.v.length); break;
     case 'font': setFont(+t.dataset.v); break;
+    case 'bible': store.set('bible', t.dataset.v); { const y = window.scrollY; renderTab(); window.scrollTo(0, y); } toast('성경 번역: ' + BIBLES[bibleVer()]); break;
+    case 'planfilter': S.planFilter = t.dataset.v; renderTab(); break;
+    case 'profile': openProfile(); break;
+    case 'withdraw': openWithdraw(); break;
     case 'adminrefresh': loadAdmin(S.adminPw); break;
     case 'adminlock': adminLock(); break;
     case 'adparish': AD.parish = t.dataset.v; renderAdmin(); break;
