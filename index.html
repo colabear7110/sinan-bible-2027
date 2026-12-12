@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612120212">
+<link rel="manifest" href="./manifest.webmanifest?v=202612120221">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -1146,8 +1146,10 @@ function viewVideos() {
   if (k === segs.length - 1) return html + viewBP();
   const pl = pls[k];
   html += '<div class="row" style="margin:12px 4px 8px"><span class="muted small">최근 영상 ' + pl.videos.length + '개</span><div class="spacer"></div><a class="linkbtn" href="https://www.youtube.com/playlist?list=' + h(pl.list) + '" target="_blank" rel="noopener">유튜브에서 전체 보기 ↗</a></div>';
+  // 목록을 못 받아 왔으면 유튜브 재생목록 플레이어를 그대로 보여 줍니다 (플레이어 안 목록 버튼으로 다른 영상 선택)
   html += pl.videos.length ? '<div class="vids">' + pl.videos.map(function (v) { return churchVidHTML(v, pl.name); }).join('') + '</div>'
-    : '<div class="card empty">아직 영상을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>';
+    : '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=' + h(pl.list) + '&rel=0&playsinline=1" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="' + h(pl.name) + '"></iframe></div>' +
+      '<p class="small muted" style="margin:8px 4px 0">플레이어 오른쪽 위 목록 버튼을 누르면 다른 영상을 고를 수 있어요.</p>';
   return html;
 }
 function viewBP() {
