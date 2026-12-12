@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612120243">
+<link rel="manifest" href="./manifest.webmanifest?v=202612120309">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -1234,6 +1234,7 @@ function churchVidHTML(v, name) {
 function viewVideos() {
   if (!VIDEO_TAB) return viewBP();
   const pls = ((S.cfg && S.cfg.pub && S.cfg.pub.playlists) || []);
+  refreshVideos(pls);
   const segs = pls.map(function (x) { return x.name; }).concat(['바이블 프로젝트']);
   const k = Math.min(S.vidSeg || 0, segs.length - 1);
   let html = '<div class="seg vseg">' + segs.map(function (n, i) { return '<button type="button" data-act="vidseg" data-v="' + i + '" class="' + (i === k ? 'on' : '') + '">' + h(n) + '</button>'; }).join('') + '</div>';
@@ -1245,6 +1246,17 @@ function viewVideos() {
     : '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=' + h(pl.list) + '&rel=0&playsinline=1" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="' + h(pl.name) + '"></iframe></div>' +
       '<p class="small muted" style="margin:8px 4px 0">플레이어 오른쪽 위 목록 버튼을 누르면 다른 영상을 고를 수 있어요.</p>';
   return html;
+}
+// 영상 목록이 20분보다 오래됐으면 뒤에서 새로 받아 옵니다 (앱 첫 화면은 기다리지 않음)
+function refreshVideos(pls) {
+  if (S.vidAsked || MODE === 'demo') return;
+  if (!pls.some(function (p) { return !p.t || Date.now() - p.t > 20 * 60 * 1000; })) return;
+  S.vidAsked = true;
+  call('videos').then(function (r) {
+    if (!r || !r.playlists) return;
+    S.cfg.pub.playlists = r.playlists;
+    if (S.tab === 'video' && !$('#layer .sheet') && !document.querySelector('.vid iframe')) { const y = window.scrollY; renderTab(); window.scrollTo(0, y); }
+  }).catch(function () {});
 }
 function viewBP() {
   const seen = {}, items = [];
