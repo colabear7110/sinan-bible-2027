@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612120309">
+<link rel="manifest" href="./manifest.webmanifest?v=202612120413">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -442,7 +442,16 @@ const ICON = {
 /* ───────────────────── 서버 연결 ───────────────────── */
 const MODE = (window.google && google.script && google.script.run) ? 'gas' : (API_URL ? 'http' : 'demo');
 function cleanErr(e) { return String((e && e.message) || e || '오류가 발생했습니다.').replace(/^(Exception|Error):\s*/i, ''); }
-function call(action, args) {
+// 서버가 붐벼서 실패하면 잠깐 쉬었다가 두 번까지 다시 보냅니다
+function call(action, args, tries) {
+  tries = tries || 0;
+  return call1(action, args).catch(function (e) {
+    const busy = /사용자가 많아|응답 시간 초과|LockService|Service invoked too many|너무 많|동시 호출|오류|Unexpected token|JSON|Failed to fetch|NetworkError|Load failed/i.test(String(e && e.message || e));
+    if (!busy || tries >= 3 || MODE === 'demo') throw e;
+    return new Promise(function (r) { setTimeout(r, 2000 * (tries + 1) + Math.random() * 4000 * (tries + 1)); }).then(function () { return call(action, args, tries + 1); });
+  });
+}
+function call1(action, args) {
   args = args || {};
   if (MODE === 'gas') {
     return new Promise(function (res, rej) {
@@ -450,8 +459,11 @@ function call(action, args) {
     });
   }
   if (MODE === 'http') {
-    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, args: args }) })
-      .then(function (r) { return r.json(); })
+    // 30초 넘게 답이 없으면 끊고 다시 보냅니다 (구글 서버가 가끔 응답 없이 멈춤)
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(function () { ctl.abort(); }, 30000) : 0;
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, args: args }), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(timer); return r.json(); }, function (e) { clearTimeout(timer); throw new Error(e && e.name === 'AbortError' ? '응답 시간 초과' : (e && e.message || 'Failed to fetch')); })
       .then(function (r) { if (!r.ok) throw new Error(r.error); return r.data; });
   }
   return Demo.call(action, args);
@@ -703,6 +715,8 @@ function setUrlLogin(sess) {
 async function boot() {
   if (MODE === 'demo') renderDemoBar();
   const params = await readParams();
+  const sess0 = store.get('session');
+  if (sess0 && !('admin' in params)) S.statePromise = call('state', { id: sess0.id, token: sess0.token }); // 설정과 내 기록을 동시에 받기
   try { S.cfg = await call('config'); }
   catch (e) { $('#app').innerHTML = '<div class="loading">서버에 연결하지 못했어요.<br><span class="small">' + h(cleanErr(e)) + '</span><div style="margin-top:16px"><button class="btn small" onclick="location.reload()">다시 시도</button></div></div>'; return; }
   if (S.cfg.testToday) { const b = $('#demo'); b.classList.remove('hidden'); b.textContent = '시험 모드: 오늘을 ' + S.cfg.testToday + ' 로 보고 있습니다 (Code.gs 의 TEST_TODAY)'; }
@@ -723,10 +737,13 @@ async function boot() {
 }
 async function refreshState() {
   try {
-    const st = await call('state', { id: S.session.id, token: S.session.token });
+    const p = S.statePromise; S.statePromise = null;
+    const st = await (p || call('state', { id: S.session.id, token: S.session.token }));
     S.me = st.me; S.checks = st.checks || {};
+    applyPending();
     cache(); renderShell();
     syncNotes(st.notes);
+    flushPending();
   } catch (e) {
     if (cleanErr(e) === 'AUTH') { logout(true); return; }
     if (!S.me) { S.me = { name: S.session.name || '', parish: S.session.parish || '', district: S.session.district || '' }; renderShell(); }
@@ -734,7 +751,7 @@ async function refreshState() {
   }
 }
 function logout(expired) {
-  if (S.session) store.del('cache_' + S.session.id);
+  if (S.session) { store.del('cache_' + S.session.id); store.del(pendingKey()); }
   store.del('session'); S.session = null; S.me = null; S.checks = {}; S.notes = {};
   setUrlLogin(null);
   closeSheet(); authMode = 'login'; renderAuth(); if (expired) toast('다시 로그인해 주세요.');
@@ -1366,6 +1383,26 @@ function rerenderAfterCheck(day) {
 }
 
 /* ───────────────────── 체크/기록 저장 ───────────────────── */
+// 서버가 붐벼서 저장 못 한 읽음 체크는 휴대폰에 두었다가 다음에 자동으로 보냅니다
+function pendingKey() { return 'pending_' + (S.session && S.session.id); }
+function applyPending() { const q = store.get(pendingKey()) || {}; Object.keys(q).forEach(function (d) { if (q[d]) S.checks[d] = S.checks[d] || q[d]; else delete S.checks[d]; }); }
+let flushing = false;
+async function flushPending() {
+  if (flushing || !S.session) return;
+  const q = store.get(pendingKey()) || {}, days = Object.keys(q);
+  if (!days.length) return;
+  flushing = true;
+  try {
+    for (const d of days) {
+      const r = await call('check', { id: S.session.id, token: S.session.token, day: +d, value: !!q[d] });
+      const cur = store.get(pendingKey()) || {}; delete cur[d]; store.set(pendingKey(), cur);
+      if (q[d]) S.checks[d] = r.value; cache();
+    }
+  } catch (e) { if (cleanErr(e) === 'AUTH') logout(true); }
+  finally { flushing = false; }
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') flushPending(); });
+window.addEventListener('online', function () { flushPending(); });
 const pendingCheck = {};
 async function toggleCheck(day) {
   if (pendingCheck[day]) return;
@@ -1379,10 +1416,16 @@ async function toggleCheck(day) {
     const r = await call('check', { id: S.session.id, token: S.session.token, day: day, value: value });
     if (value) S.checks[day] = r.value; cache(); rerenderAfterCheck(day);
   } catch (e) {
-    if (before) S.checks[day] = before; else delete S.checks[day];
-    rerenderAfterCheck(day); cache();
     const m = cleanErr(e); if (m === 'AUTH') return logout(true);
-    toast('저장하지 못했어요: ' + m);
+    if (/잘못된|공개되지/.test(m)) {
+      if (before) S.checks[day] = before; else delete S.checks[day];
+      rerenderAfterCheck(day); cache();
+      toast('저장하지 못했어요: ' + m);
+    } else { // 붐비거나 인터넷이 끊긴 경우: 화면은 그대로 두고 나중에 다시 보냄
+      const q = store.get(pendingKey()) || {}; q[day] = value ? S.checks[day] : ''; store.set(pendingKey(), q);
+      toast('지금 접속이 많아요. 체크는 휴대폰에 두었다가 자동으로 저장할게요.');
+      setTimeout(flushPending, 30000);
+    }
   } finally { pendingCheck[day] = false; }
   if (S.tab === 'today' && !$('#sheet')) { const y = window.scrollY; renderTab(); window.scrollTo(0, y); }
 }
