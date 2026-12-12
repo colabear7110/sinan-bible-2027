@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612120227">
+<link rel="manifest" href="./manifest.webmanifest?v=202612120229">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -311,8 +311,16 @@ nav.tabs button.on{color:var(--coral)}
 .vidbtn svg{width:28px;height:28px;flex:none;stroke:var(--coral);fill:none;stroke-width:1.8}
 .vidbtn span{flex:1;display:flex;flex-direction:column}.vidbtn b{font-size:calc(15px * var(--fs))}.vidbtn small{color:var(--muted);font-size:calc(12.5px * var(--fs))}
 .vidbtn i{font-style:normal;color:var(--muted);font-size:calc(20px * var(--fs))}
-.modal-bg.center{align-items:center;padding:16px}.modal.notice{border-radius:20px;padding-bottom:20px}
-.noticecard{border-left:4px solid var(--coral)}
+.modal-bg.center{align-items:center;padding:16px}
+.notice{padding:0;overflow:hidden}.modal.notice{border-radius:22px;max-width:420px}.card.notice{border-radius:18px}
+.notice .nhead{padding:22px 22px 16px;background:linear-gradient(160deg,var(--coral-soft) 0%,#fff6ef 100%);border-bottom:1px solid #f4d9cf}
+.notice .npill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--coral);color:#fff;font-size:calc(12px * var(--fs));font-weight:700;letter-spacing:.02em}
+.notice .nhead h3{font-family:var(--serif);font-size:calc(21px * var(--fs));line-height:1.4;margin:10px 0 0;color:var(--ink);word-break:keep-all}
+.notice .nbody{padding:16px 22px 4px;font-size:calc(15.5px * var(--fs));line-height:1.75;word-break:keep-all}
+.notice .nbody p{margin:0 0 12px}.notice .nbody ul{margin:0 0 12px;padding-left:20px}.notice .nbody li{margin:2px 0}
+.notice .nbody p:first-child{color:var(--ink)}
+.notice .nlink{margin:2px 0 12px;background:var(--coral)}
+.notice .nfoot{gap:8px;padding:8px 22px 22px}
 .vseg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.vseg::-webkit-scrollbar{display:none}.vseg button{flex:none;white-space:nowrap;padding-left:14px;padding-right:14px}
 .sharebtn{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin-top:16px;padding:12px;border-radius:12px;border:1px dashed var(--pri-2);background:var(--pri-soft);color:var(--pri);font-weight:700;font-size:calc(15px * var(--fs));cursor:pointer}
 .sharebtn small{font-weight:400;color:var(--muted);font-size:calc(12.5px * var(--fs))}
@@ -1108,15 +1116,23 @@ function viewPlan() {
   return html;
 }
 function curNotice() { const n = S.cfg && S.cfg.pub && S.cfg.pub.notice; return n && n.on && (n.title || n.body) ? n : null; }
-function noticeBody(n) {
-  return (n.title ? '<h3 style="margin:2px 0 10px">' + h(n.title) + '</h3>' : '') +
-    (n.body ? '<p style="white-space:pre-wrap;margin:0 0 12px">' + h(n.body) + '</p>' : '') +
-    (n.link ? '<a class="btn ghost small" href="' + h(n.link) + '" target="_blank" rel="noopener" style="margin-bottom:12px">자세히 보기 ↗</a>' : '');
+// 공지 내용: 빈 줄로 문단을 나누고, '- ' 로 시작하는 줄은 점 목록으로 보여 줍니다.
+function noticeText(body) {
+  return String(body || '').split(/\n\s*\n/).map(function (para) {
+    const ls = para.split('\n');
+    if (ls.every(function (l) { return /^\s*[-•]\s+/.test(l); })) return '<ul>' + ls.map(function (l) { return '<li>' + h(l.replace(/^\s*[-•]\s+/, '')) + '</li>'; }).join('') + '</ul>';
+    return '<p>' + ls.map(h).join('<br>') + '</p>';
+  }).join('');
+}
+function noticeBody(n, inCard) {
+  return '<div class="nhead"><span class="npill">📢 공지</span>' + (n.title ? '<h3>' + h(n.title) + '</h3>' : '') + '</div>' +
+    '<div class="nbody">' + noticeText(n.body) +
+    (n.link ? '<a class="btn small nlink" href="' + h(n.link) + '" target="_blank" rel="noopener">자세히 보기 ↗</a>' : '') + '</div>';
 }
 function showNotice() {
   const n = curNotice(); if (!n) return;
-  $('#layer').innerHTML = '<div class="modal-bg center" data-act="closemodal"><div class="modal notice" data-stop><div class="eyebrow" style="color:var(--coral)">📢 공지</div>' + noticeBody(n) +
-    '<div class="row" style="gap:8px;margin-top:6px"><button class="btn ghost" data-act="noticeseen" style="flex:1">다시 보지 않기</button><button class="btn" data-act="closemodal" style="flex:1">닫기</button></div></div></div>';
+  $('#layer').innerHTML = '<div class="modal-bg center" data-act="closemodal"><div class="modal notice" data-stop>' + noticeBody(n) +
+    '<div class="row nfoot"><button class="btn ghost" data-act="noticeseen" style="flex:1">다시 보지 않기</button><button class="btn" data-act="closemodal" style="flex:1">닫기</button></div></div></div>';
 }
 function maybeNotice() {
   if (S.noticeDone) return; S.noticeDone = true;
@@ -1125,7 +1141,7 @@ function maybeNotice() {
 }
 function noticeCardHTML() {
   const n = curNotice(); if (!n) return '';
-  return '<div class="card noticecard"><div class="eyebrow" style="color:var(--coral)">📢 공지</div>' + noticeBody(n) + '</div>';
+  return '<div class="card notice noticecard">' + noticeBody(n, true) + '</div>';
 }
 function viewGuide() { return noticeCardHTML() + prefaceHTML() + introHTML(); }
 function cleanVidTitle(t) {
