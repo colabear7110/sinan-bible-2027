@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612120221">
+<link rel="manifest" href="./manifest.webmanifest?v=202612120227">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -906,7 +906,7 @@ function psalmHTML(p) {
     shareBtnHTML(p.day);
 }
 function shareBtnHTML(day) {
-  return '<button type="button" class="sharebtn" data-act="shareimg" data-day="' + day + '">🖼 나눔 이미지 만들기<small>적은 답을 골라 그림으로 만들어 소그룹 대화방에 올려요</small></button>';
+  return '<button type="button" class="sharebtn" data-act="shareimg" data-day="' + day + '">🖼 묵상 나누기<small>오늘 묵상한 내용을 다른 사람들과 나누어 봅시다</small></button>';
 }
 /* ── 나눔 이미지: 고른 답을 그림(PNG)으로 만들어 공유하거나 저장합니다. 이 휴대폰 안에서만 만들고 서버로 보내지 않습니다. ── */
 function shareItems(day) {
@@ -927,7 +927,7 @@ function openShare(day) {
   SHARE = { day: day, items: items, pick: {}, name: true, blob: null };
   items.forEach(function (x) { SHARE.pick[x.key] = x.key !== 't' || day > DAYS.length; });
   let L = $('#layer2'); if (!L) { L = document.createElement('div'); L.id = 'layer2'; document.body.appendChild(L); }
-  L.innerHTML = '<div class="modal-bg" data-act="closeshare" style="z-index:80"><div class="modal" data-stop><div class="row"><h3 style="margin:0">나눔 이미지</h3><div class="spacer"></div><button class="iconbtn" data-act="closeshare" aria-label="닫기">' + ICON.close + '</button></div>' +
+  L.innerHTML = '<div class="modal-bg" data-act="closeshare" style="z-index:80"><div class="modal" data-stop><div class="row"><h3 style="margin:0">묵상 나누기</h3><div class="spacer"></div><button class="iconbtn" data-act="closeshare" aria-label="닫기">' + ICON.close + '</button></div>' +
     '<p class="small muted" style="margin:6px 0 10px">나눌 답을 고르세요. 그림은 이 휴대폰에서만 만들어져요.</p>' +
     '<div class="picks">' + items.map(function (x) { return '<label class="pick"><input type="checkbox" data-pick="' + x.key + '"' + (SHARE.pick[x.key] ? ' checked' : '') + '><span><b>' + h(x.label) + '</b>' + h(x.a.length > 40 ? x.a.slice(0, 40) + '…' : x.a) + '</span></label>'; }).join('') +
     '<label class="pick"><input type="checkbox" data-pick="__name" checked><span><b>내 이름 넣기</b>' + h(S.me ? S.me.name : '') + '</span></label></div>' +
