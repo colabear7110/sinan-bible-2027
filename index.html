@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612120413">
+<link rel="manifest" href="./manifest.webmanifest?v=202612120419">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -506,6 +506,7 @@ const Demo = (function () {
   function dist(d) { d = String(d || '').replace(/\s+/g, ''); return /^\d+$/.test(d) ? d + '구역' : d; }
   function out(id) { const m = db.members[id]; return { id: id, token: m.token, name: m.name, parish: m.parish, district: m.district }; }
   const H = {
+    start: function (a) { const out = { config: this.config() }; try { out.state = this.state(a); } catch (e) { out.stateErr = e.message; } return out; },
     config: function () { load(); return { church: '신안교회', title: '2027 신안교회 성경통독', parishes: PARISHES, districtParishes: WITH_D, testToday: '', pub: pubOut() }; },
     column: function (a) {
       if (a.password !== ADMIN_PW) throw new Error('관리자 비밀번호가 맞지 않아요.');
@@ -716,8 +717,14 @@ async function boot() {
   if (MODE === 'demo') renderDemoBar();
   const params = await readParams();
   const sess0 = store.get('session');
-  if (sess0 && !('admin' in params)) S.statePromise = call('state', { id: sess0.id, token: sess0.token }); // 설정과 내 기록을 동시에 받기
-  try { S.cfg = await call('config'); }
+  try {
+    if (sess0 && sess0.id && !('admin' in params)) { // 설정과 내 기록을 한 번에 받기
+      const r = await call('start', { id: sess0.id, token: sess0.token });
+      S.cfg = r.config;
+      if (r.state) S.statePromise = Promise.resolve(r.state);
+      else if (r.stateErr) { S.statePromise = Promise.reject(new Error(r.stateErr)); S.statePromise.catch(function () { }); }
+    } else S.cfg = await call('config');
+  }
   catch (e) { $('#app').innerHTML = '<div class="loading">서버에 연결하지 못했어요.<br><span class="small">' + h(cleanErr(e)) + '</span><div style="margin-top:16px"><button class="btn small" onclick="location.reload()">다시 시도</button></div></div>'; return; }
   if (S.cfg.testToday) { const b = $('#demo'); b.classList.remove('hidden'); b.textContent = '시험 모드: 오늘을 ' + S.cfg.testToday + ' 로 보고 있습니다 (Code.gs 의 TEST_TODAY)'; }
   if ('admin' in params) { S.adminMode = true; return openAdmin(); }
