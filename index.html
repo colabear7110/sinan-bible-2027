@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성경통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612130406">
+<link rel="manifest" href="./manifest.webmanifest?v=202612140438">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>2027 신안교회 성경통독</title>
@@ -1173,13 +1173,28 @@ function psalmLiHTML(p) {
     '<div class="d"><b>' + fmtMD(p.date) + '</b>토요일</div>' +
     '<button class="t" data-act="psalm" data-n="' + p.n + '">' + h(psalmTitle(p)) + '<small' + (isT ? ' style="color:var(--pri)">오늘의 시편' : '>렉시오 디비나') + '</small></button></div>';
 }
+function planMissHTML(st) { return st.missed.length ? '<span class="pill warn">밀린 ' + st.missed.length + '일</span>' : '<span class="pill">밀린 말씀 없음</span>'; }
+// 읽기표 위쪽 숫자(전체 진행·밀린 날·달별 읽은 수)를 체크하자마자 바꿉니다
+function updatePlanSummary() {
+  const tot = $('#pl-total'); if (!tot) return;
+  const st = myStats();
+  tot.textContent = st.total;
+  const ms = $('#pl-miss'); if (ms) ms.innerHTML = planMissHTML(st);
+  const bar = $('#pl-bar'); if (bar) bar.style.width = (st.total / ALL * 100) + '%';
+  const months = {};
+  DAYS.forEach(function (d) { const m = parts(d.date).m; (months[m] = months[m] || []).push(d); });
+  Object.keys(months).forEach(function (m) {
+    const el = $('#mc-' + m); if (!el) return;
+    el.textContent = months[m].filter(function (d) { return S.checks[d.day] && isUnlocked(d); }).length + ' / ' + months[m].length;
+  });
+}
 function viewPlan() {
   const st = myStats(), cur = parts(clampToday()).m;
   const months = {};
   DAYS.forEach(function (d) { const m = parts(d.date).m; (months[m] = months[m] || []).push(d); });
-  let html = '<div class="card" style="padding:14px 16px"><div class="row"><div><div class="eyebrow">전체 진행</div><b style="font-size:calc(18px * var(--fs))">' + st.total + '</b> <span class="muted">/ ' + ALL + '일</span></div><div class="spacer"></div>' +
-    (st.missed.length ? '<span class="pill warn">밀린 ' + st.missed.length + '일</span>' : '<span class="pill">밀린 말씀 없음</span>') + '</div>' +
-    '<div class="bar" style="margin-top:10px"><i style="width:' + (st.total / ALL * 100) + '%"></i></div>' +
+  let html = '<div class="card" style="padding:14px 16px"><div class="row"><div><div class="eyebrow">전체 진행</div><b id="pl-total" style="font-size:calc(18px * var(--fs))">' + st.total + '</b> <span class="muted">/ ' + ALL + '일</span></div><div class="spacer"></div>' +
+    '<span id="pl-miss">' + planMissHTML(st) + '</span></div>' +
+    '<div class="bar" style="margin-top:10px"><i id="pl-bar" style="width:' + (st.total / ALL * 100) + '%"></i></div>' +
     '<div class="small muted" style="margin-top:6px">평일 통독 242일 + 토요일 시편 51회</div>' +
     (VIDEO_TAB ? '' : '<button type="button" class="vidbtn" data-act="tab" data-v="video">' + ICON.video + '<span><b>바이블 프로젝트 영상 모아 보기</b><small>지금까지 열린 영상을 한곳에서 봐요</small></span><i>›</i></button>') +
     '<div class="fsseg" style="margin-top:12px"><button type="button" data-act="planfilter" data-v="all" class="' + (S.planFilter !== 'unread' ? 'on' : '') + '">전체 보기</button><button type="button" data-act="planfilter" data-v="unread" class="' + (S.planFilter === 'unread' ? 'on' : '') + '">안 읽은 날만</button></div>' +
@@ -1194,7 +1209,7 @@ function viewPlan() {
     if (unread) rows = rows.filter(function (r) { return r[2].date <= today() && !S.checks[r[2].day]; });
     if (!rows.length) { if (unread) html += '<div id="m-' + m + '"></div>'; return; }
     shown += rows.length;
-    html += '<div class="month" id="m-' + m + '"><h3>' + m + '월</h3><span class="muted small">' + done + ' / ' + ds.length + '</span></div><div class="list">' + rows.map(function (r) {
+    html += '<div class="month" id="m-' + m + '"><h3>' + m + '월</h3><span class="muted small" id="mc-' + m + '">' + done + ' / ' + ds.length + '</span></div><div class="list">' + rows.map(function (r) {
       if (r[1]) return psalmLiHTML(r[2]);
       const sg = unread ? null : STAGES.find(function (s) { return s.from === r[2].day; });
       return (sg ? '<div class="li stage-li"><b>' + sg.no + '단계</b><div class="t">' + h(sg.name) + '<small>' + sg.from + '~' + sg.to + '일차 · ' + h(sg.books) + '</small></div></div>' : '') + liHTML(r[2]);
@@ -1479,6 +1494,7 @@ function rerenderAfterCheck(day) {
   const d = itemOf(day);
   document.querySelectorAll('#cb-' + day).forEach(function (b) { b.outerHTML = checkBtnHTML(d, S.checks[day], isUnlocked(d)); });
   document.querySelectorAll('.cbox[data-day="' + day + '"]').forEach(function (b) { b.classList.toggle('on', !!S.checks[day]); });
+  updatePlanSummary();
 }
 
 /* ───────────────────── 체크/기록 저장 ───────────────────── */
