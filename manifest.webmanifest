@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "2027 신안교회 성경통독",
-  "short_name": "성경통독",
-  "description": "겸손한 동행, 풍성한 누림 · 2027 신안교회 성경통독",
+  "name": "2027 오늘의 말씀 동행",
+  "short_name": "오늘의 동행",
+  "description": "겸손한 동행, 풍성한 누림 · 2027 신안교회 성경통독 「오늘의 동행」",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

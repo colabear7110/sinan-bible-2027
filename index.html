@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#1d2a48">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="성경통독">
+<meta name="apple-mobile-web-app-title" content="오늘의 동행">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612170221">
+<link rel="manifest" href="./manifest.webmanifest?v=202612170721">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<title>2027 신안교회 성경통독</title>
+<title>오늘의 동행 · 2027 신안교회 성경통독</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -281,7 +281,7 @@ nav.tabs button.on{color:var(--coral)}
 .hero{padding:calc(36px + var(--safe-t)) 24px 6px;text-align:left;max-width:560px;margin:0 auto;position:relative}
 .hero .ch{letter-spacing:.04em;font-size:calc(13px * var(--fs));font-weight:600;color:var(--muted)}
 .hero h1{font-weight:800;font-size:46px;margin:6px 0 18px;line-height:1.1;letter-spacing:-.03em}
-.hero h1 .y{display:block;font-size:24px;color:var(--coral);letter-spacing:-.01em;line-height:1;margin-bottom:6px}
+.hero h1 .y{display:block;font-size:19px;font-weight:700;color:var(--coral);letter-spacing:-.01em;line-height:1;margin-bottom:6px}
 .hero .motto{font-family:var(--serif);font-size:28px;font-weight:400;line-height:1.35;color:var(--ink);margin:0;letter-spacing:-.02em}
 .hero .motto b{font-weight:800}
 .hero .motto .n{color:var(--ink)} .hero .motto .c{color:var(--coral)}
@@ -529,7 +529,7 @@ const Demo = (function () {
   function out(id) { const m = db.members[id]; return { id: id, token: m.token, name: m.name, parish: m.parish, district: m.district }; }
   const H = {
     start: function (a) { const out = { config: this.config() }; try { out.state = this.state(a); } catch (e) { out.stateErr = e.message; } return out; },
-    config: function () { load(); return { church: '신안교회', title: '2027 신안교회 성경통독', parishes: PARISHES, districtParishes: WITH_D, testToday: '', pub: pubOut() }; },
+    config: function () { load(); return { church: '신안교회', title: '오늘의 동행 · 2027 신안교회 성경통독', parishes: PARISHES, districtParishes: WITH_D, testToday: '', pub: pubOut() }; },
     column: function (a) {
       if (a.password !== ADMIN_PW) throw new Error('관리자 비밀번호가 맞지 않아요.');
       pubOut(); const cs = db.pub.columns;
@@ -833,7 +833,7 @@ function renderAuth() {
   const isSign = authMode === 'signup';
   $('#app').innerHTML =
     '<div class="hero">' + fontBtnHTML() + '<div class="ch">' + h(S.cfg.church || '') + '</div>' +
-    '<h1><span class="y">2027</span>성경통독</h1>' +
+    '<h1><span class="y">2027 성경통독 말씀과 함께</span>오늘의 동행</h1>' +
     '<p class="motto">겸손한 <b class="n">동행</b><br>풍성한 <b class="c">누림</b></p>' +
     '<div class="verse">미가 6:8 · 요한복음 10:10</div></div>' +
     '<main style="padding-bottom:40px"><div class="card">' +
@@ -882,7 +882,7 @@ function renderAuth() {
 function renderShell() {
   const tabs = [['today', '오늘', ICON.today], ['plan', '읽기표', ICON.plan]].concat(VIDEO_TAB ? [['video', '영상', ICON.video]] : []).concat([['guide', '안내', ICON.guide], ['me', '나', ICON.me]]);
   $('#app').innerHTML =
-    '<header class="top"><div><div class="ch">' + h(S.cfg.church || '') + ' · 2027 성경통독</div><h1 id="topTitle"></h1></div>' + fontBtnHTML() + '</header>' +
+    '<header class="top"><div><div class="ch">' + h(S.cfg.church || '') + ' · 2027 오늘의 동행</div><h1 id="topTitle"></h1></div>' + fontBtnHTML() + '</header>' +
     '<main id="view"></main>' +
     '<nav class="tabs"><div class="in">' + tabs.map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[2] + t[1] + '</button>'; }).join('') + '</div></nav>';
   renderTab();
@@ -1069,7 +1069,7 @@ async function drawShare() {
       ls.forEach(function (l) { if (draw) { ctx.fillStyle = color; ctx.fillText(l, x0 || M + P, y + size); } y += size * 1.5; });
       y += gap || 0;
     }
-    text('신안교회 · 2027 성경통독', '700 28px ' + SANS, C.coral, 28, 6);
+    text('신안교회 · 2027 오늘의 동행', '700 28px ' + SANS, C.coral, 28, 6);
     text(ps ? '토요일 시편 · ' + fmtLong(d.date) : d.day + '일차 · ' + fmtLong(d.date), '400 28px ' + SANS, C.muted, 28, 14);
     text(ps ? psalmTitle(d) : d.title, '700 58px ' + SERIF, C.ink, 58, 10);
     if (!ps && d.short) text('오늘의 핵심 본문  ' + d.short, '700 28px ' + SANS, C.pri, 28, 10);
@@ -1317,7 +1317,7 @@ function viewGuide() { return noticesHTML() + columnsHTML() + guideHTML() + faqH
 function openPrologue(first) {
   $('#layer').innerHTML = '<div class="sheet prologue" id="sheet"><div class="sheet-h"><button class="iconbtn" data-act="' + (first ? 'prologuedone' : 'closesheet') + '" aria-label="닫기">' + ICON.back + '</button><span class="ttl">Prologue</span></div>' +
     '<div class="body"><article class="pro">' +
-    '<div class="pro-eye">PROLOGUE</div><h2>함께 걷는 말씀의 길</h2><div class="pro-sub">2027 신안교회 성경통독</div>' +
+    '<div class="pro-eye">PROLOGUE</div><h2>함께 걷는 말씀의 길</h2><div class="pro-sub">2027 신안교회 성경통독 · 오늘의 동행</div>' +
     '<p class="pro-hello">사랑하는 신안교회 성도 여러분,</p>' + PREFACE.map(function (x) { return '<p>' + h(x) + '</p>'; }).join('') +
     '<p class="sign">담임목사 정준</p></article>' +
     (first ? '<button class="btn pro-go" data-act="prologuedone">말씀의 길 시작하기</button>' : '') + '</div></div>';
