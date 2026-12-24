@@ -8,9 +8,53 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="오늘의 동행">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612240142">
+<link rel="manifest" href="./manifest.webmanifest?v=202612240202">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
+<script>
+/*
+ * QR코드(https://2027bible.shinan.or.kr/?qr)로 들어온 분만 안드로이드=크롬, 아이폰=사파리로 넘깁니다.
+ * build-web.js 가 <head> 안에 그대로 넣습니다. ?qr 이 없으면 아무 일도 하지 않습니다.
+ * 인쇄한 QR 이 이 주소를 쓰므로 ?qr 을 바꾸거나 지우지 마세요. (이 파일이 빠져도 앱은 그냥 열립니다.)
+ */
+(function () {
+  if (!/[?&]qr(=|&|$)/.test(location.search)) return;
+  var ua = navigator.userAgent;
+  var home = location.host + '/';
+  var clean = function () { try { history.replaceState(null, '', '/'); } catch (e) {} };
+  // 카카오톡·네이버 같은 앱 안 화면, 그리고 크롬·사파리가 아닌 브라우저
+  var other = /KAKAOTALK|NAVER|DaumApps|Instagram|FBAN|FBAV|FB_IAB|Line\/|BAND\/|Whale|SamsungBrowser|EdgA|EdgiOS|OPR\/|OPT\/|OPiOS|Firefox|FxiOS|DuckDuckGo|CriOS|GSA\/|; wv\)/i.test(ua);
+  var target, name;
+  if (/Android/i.test(ua)) {
+    if (/Chrome\//.test(ua) && !other) return clean();
+    name = '크롬';
+    // 크롬이 없는 휴대폰은 browser_fallback_url 로 지금 브라우저에서 그대로 열립니다.
+    target = 'intent://' + home + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+      encodeURIComponent('https://' + home) + ';end';
+  } else if (/iPhone|iPad|iPod/.test(ua)) {
+    if (/Version\/.*Safari\//.test(ua) && !other) return clean();
+    name = '사파리';
+    // 카카오톡은 자체 '외부 브라우저로 열기'를 씁니다. 기본 브라우저가 사파리가 아니면 ?qr 로 한 번 더 넘깁니다.
+    target = /KAKAOTALK/i.test(ua)
+      ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent('https://' + home + '?qr')
+      : 'x-safari-https://' + home;
+  } else return clean();
+
+  // 자동으로 안 넘어가는 휴대폰을 위해 버튼 화면을 함께 보여 줍니다.
+  var box = document.createElement('div');
+  box.id = 'qrOpen';
+  box.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#f7f6f2;color:#1d2a48;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  box.innerHTML = '<img src="./icon-192.png" alt="" width="88" height="88" style="border-radius:20px">' +
+    '<p style="margin:22px 0 6px;font-size:23px;font-weight:700">오늘의 동행</p>' +
+    '<p style="margin:0 0 26px;font-size:18px;line-height:1.6">' + name + '로 여는 중입니다.<br>넘어가지 않으면 아래 버튼을 눌러 주세요.</p>' +
+    '<a id="qrGo" style="display:block;width:100%;max-width:320px;box-sizing:border-box;padding:17px;border-radius:14px;background:#1d2a48;color:#fff;font-size:19px;font-weight:700;text-decoration:none">' + name + '로 열기</a>' +
+    '<button id="qrStay" type="button" style="margin-top:12px;padding:14px;border:0;background:none;color:#1d2a48;font-size:17px;text-decoration:underline">이 화면에서 계속하기</button>';
+  document.documentElement.appendChild(box);
+  box.querySelector('#qrGo').href = target;
+  box.querySelector('#qrStay').onclick = function () { box.parentNode.removeChild(box); clean(); };
+  location.href = target;
+})();
+</script>
 <title>오늘의 동행 · 2027 신안교회 성경통독</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
