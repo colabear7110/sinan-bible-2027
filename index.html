@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="오늘의 동행">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612240134">
+<link rel="manifest" href="./manifest.webmanifest?v=202612240142">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>오늘의 동행 · 2027 신안교회 성경통독</title>
@@ -518,7 +518,7 @@ const Demo = (function () {
     const t = today();
     if (!db.pub.notices) { const o = db.pub.notice; db.pub.notices = o && (o.title || o.body) ? [{ id: 'n0', on: !!o.on, title: o.title || '공지', body: o.body || '', link: o.link || '', updated: '2026-12-12 10:00' }] : []; }
     const ns = db.pub.notices.filter(function (n) { return n.on; }).map(function (n) { return Object.assign({ key: n.id + '@' + n.updated }, n); }).reverse();
-    return { notice: ns[0] || null, notices: ns, playlists: db.pub.playlists, columns: db.pub.columns.filter(function (c) { return c.date <= t; }).sort(colSort) };
+    return { notice: ns[0] || null, notices: ns, playlists: db.pub.playlists, todayVids: db.pub.todayVids || {}, columns: db.pub.columns.filter(function (c) { return c.date <= t; }).sort(colSort) };
   }
   function load() { if (db) return; db = store.get('demo_db'); if (!db || db.v !== 4) { db = seed(); save(); } }
   function save() { store.set('demo_db', db); }
@@ -898,6 +898,7 @@ function renderTab() {
   v.innerHTML = { today: viewToday, plan: viewPlan, video: viewVideos, guide: viewGuide, me: viewMe }[S.tab]();
   autoGrowAll(v);
   updateDots();
+  if (S.tab === 'today') askTodayVid();
   if (S.tab === 'plan') { const el = $('#m-' + (S.planMonth || parts(clampToday()).m)); if (el) el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -8); }
   else window.scrollTo(0, 0);
 }
@@ -952,6 +953,27 @@ function viewToday() {
   return html;
 }
 
+// '오늘의 동행' 영상: 그날 영상이 올라왔으면 읽기 화면에 보여 줍니다 (서버가 영상 제목의 날짜로 짝을 찾아 둠)
+const TODAY_PL = '오늘의 동행';
+function todayVidInner(day) {
+  const id = ((S.cfg && S.cfg.pub && S.cfg.pub.todayVids) || {})[day]; if (!id) return '';
+  const what = day > DAYS.length ? psalmTitle(PSALMS[day - DAYS.length - 1]) : day + '일차 · ' + DAYS[day - 1].title;
+  return '<div class="sec-t">오늘의 동행 영상</div><div class="vids"><div><button class="vid" style="width:100%;display:block" data-act="play" data-id="' + h(id) + '">' +
+    '<img alt="" loading="lazy" src="https://i.ytimg.com/vi/' + h(id) + '/mqdefault.jpg" onerror="this.remove()">' +
+    '<div class="ov"><span class="play"></span><span class="src">오늘의 동행</span><span class="lbl">' + h(what) + '</span></div></button>' +
+    '<a class="ext" href="https://www.youtube.com/watch?v=' + h(id) + '" target="_blank" rel="noopener">유튜브에서 보기 ↗</a></div></div>';
+}
+function todayVidHTML(day) { return '<div data-tv="' + day + '">' + todayVidInner(day) + '</div>'; }
+// 화면을 다시 그리지 않고 영상 자리만 채웁니다 (적고 있던 묵상·보고 있던 영상은 그대로)
+function fillTodayVids() {
+  document.querySelectorAll('[data-tv]').forEach(function (el) { if (!el.firstChild) el.innerHTML = todayVidInner(+el.dataset.tv); });
+}
+// 오늘 영상이 아직 없으면 새로 올라왔는지 뒤에서 물어봅니다
+function askTodayVid() {
+  const r = todaysReading() || psalmOn(today()), pub = S.cfg && S.cfg.pub;
+  if (!r || !pub || (pub.todayVids || {})[r.day]) return;
+  refreshVideos((pub.playlists || []).filter(function (p) { return p.name === TODAY_PL && p.list; }));
+}
 function readingHTML(d) {
   const done = S.checks[d.day], open = isUnlocked(d);
   const note = S.notes[d.day] || {};
@@ -969,6 +991,7 @@ function readingHTML(d) {
     (sg ? '<div class="stage-tag">' + sg.no + '단계 · ' + h(sg.name) + '</div>' : '') +
     '<h2>' + h(d.title) + '</h2>' +
     '<div class="short"><b>오늘의 핵심 본문</b><span>' + h(d.short) + '</span></div>' +
+    todayVidHTML(d.day) +
     chaptersHTML(d) +
     '<p class="prayer">하나님은 오늘도 나에게 말씀하십니다. 그 말씀에 귀를 기울여 봅시다. 잠시 오늘 읽을 말씀을 위해 기도하고 말씀을 읽어봅시다.</p>' +
     (d.videos.length ? '<div class="sec-t">함께 보면 좋은 영상</div><div class="vids">' + d.videos.map(function (v) { return videoHTML(v, d, false); }).join('') + '</div>' : '') +
@@ -993,6 +1016,7 @@ function psalmHTML(p) {
   return '<div class="day-meta"><span class="day-no gold">토요일 시편</span><span>' + fmtLong(p.date) + ' · ' + p.n + '번째</span></div>' +
     '<h2>' + h(psalmTitle(p)) + '</h2>' +
     '<div class="short"><b>렉시오 디비나</b><span>소리 내어 천천히 읽고, 마음에 머무는 한 구절을 붙듭니다.</span></div>' +
+    todayVidHTML(p.day) +
     '<div class="chaps"><span class="chaps-t">' + BIBLES[bibleVer()] + '으로 본문 읽기</span><div class="chaps-l"><span class="chaps-b">시편</span>' + ch.join('') + '</div></div>' +
     '<p class="prayer">시편은 머리로 공부하는 책이 아니라, 마음으로 읊조리며 하나님과 대화하는 기도와 찬양의 노래입니다. 모든 절을 다 해석하지 않아도 좋습니다. 이번 주 내게 주시는 단 한 구절을 새길 수 있다면 그것으로 충분합니다.</p>' +
     checkBtnHTML(p, S.checks[p.day], p.date <= today()) +
@@ -1391,6 +1415,7 @@ function viewVideos() {
   const pl = pls[k];
   if (plSoon(pl)) return html + '<div class="card" style="margin-top:14px;text-align:center;padding:34px 18px"><b>' + h(pl.name) + ' 영상을 준비하고 있어요</b><p class="muted" style="margin:8px 0 0">영상이 올라오면 이곳에서 바로 보실 수 있습니다.</p></div>';
   html += '<div class="row" style="margin:12px 4px 8px"><span class="muted small">최근 영상 ' + pl.videos.length + '개</span><div class="spacer"></div><a class="linkbtn" href="https://www.youtube.com/playlist?list=' + h(pl.list) + '" target="_blank" rel="noopener">유튜브에서 전체 보기 ↗</a></div>';
+  if (pl.name === TODAY_PL) html += '<p class="small muted" style="margin:0 4px 10px">지난 날 영상은 읽기표에서 그날을 누르면 볼 수 있어요.</p>';
   // 목록을 못 받아 왔으면 유튜브 재생목록 플레이어를 그대로 보여 줍니다 (플레이어 안 목록 버튼으로 다른 영상 선택)
   html += pl.videos.length ? '<div class="vids">' + pl.videos.map(function (v) { return churchVidHTML(v, pl.name); }).join('') + '</div>'
     : '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=' + h(pl.list) + '&rel=0&playsinline=1" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="' + h(pl.name) + '"></iframe></div>' +
@@ -1399,12 +1424,13 @@ function viewVideos() {
 }
 // 영상 목록이 20분보다 오래됐으면 뒤에서 새로 받아 옵니다 (앱 첫 화면은 기다리지 않음)
 function refreshVideos(pls) {
-  if (S.vidAsked || MODE === 'demo') return;
+  if (MODE === 'demo' || (S.vidAsked && Date.now() - S.vidAsked < 20 * 60 * 1000)) return;
   if (!pls.some(function (p) { return p.list && (!p.t || Date.now() - p.t > 20 * 60 * 1000); })) return;
-  S.vidAsked = true;
+  S.vidAsked = Date.now();
   call('videos').then(function (r) {
     if (!r || !r.playlists) return;
     S.cfg.pub.playlists = r.playlists;
+    if (r.todayVids) { S.cfg.pub.todayVids = r.todayVids; fillTodayVids(); }
     if (S.tab === 'video' && !$('#layer .sheet') && !document.querySelector('.vid iframe')) { const y = window.scrollY; renderTab(); window.scrollTo(0, y); }
   }).catch(function () {});
 }
