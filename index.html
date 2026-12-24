@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="오늘의 동행">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612240607">
+<link rel="manifest" href="./manifest.webmanifest?v=202612240653">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <script>
@@ -1471,12 +1471,12 @@ function churchVidHTML(v, name) {
 // 아직 주소가 없거나, 재생목록에 공개된 영상이 하나도 없는 '준비 중' 자리
 function plSoon(p) { return !p.list || (!p.videos.length && p.err === '빈 목록'); }
 // [시험용 · 실제 배포 때 지울 것] '오늘의 동행' 썸네일 (누를 수 없음). 시험 모드(TEST_TODAY)와 데모·확인용 화면에서만 보임. 그림은 web/soon/ → build-web 이 dist/soon/ 으로 복사
-const SOON = ['1월 1일 금요일, 1일차. 복음은 “시작”입니다. 마가복음 1:1-15', '1월 2일 토요일, 토요 시편. 복 있는 사람은 머무는 사람입니다. 시편 1편', '1월 4일 월요일, 2일차. 예수님은 죄인을 부르러 오셨습니다. 마가복음 2:13-17, 3:31-35',
-  '1월 5일 화요일, 3일차. 두려워하지 말고 믿기만 하십시오. 마가복음 4:13-20, 5:21-43', '1월 6일 수요일, 4일차. 작은 것도 주님 손에서 넉넉해집니다. 마가복음 6:30-44'];
+const SOON = ['1월 1일 금요일, 1일차. 마가복음 1:1-15', '1월 2일 토요일, 토요 시편. 시편 1편', '1월 4일 월요일, 2일차. 마가복음 2:13-17, 3:31-35',
+  '1월 5일 화요일, 3일차. 마가복음 4:13-20, 5:21-43', '1월 6일 수요일, 4일차. 마가복음 6:30-44'];
 function soonHTML() {
   const base = (MODE === 'gas' || location.protocol === 'file:' ? 'https://2027bible.shinan.or.kr' : '') + '/soon/';
   return '<p class="muted small" style="margin:12px 4px 8px">영상을 준비하고 있어요. 영상이 올라오면 이곳에서 바로 보실 수 있습니다.</p><div class="vids">' +
-    SOON.map(function (t, i) { return '<div class="vid soon"><img alt="' + h(t) + '" src="' + base + (i + 1) + '.webp"></div>'; }).join('') + '</div>';
+    SOON.map(function (t, i) { return '<div class="vid soon"><img alt="' + h(t) + '" src="' + base + (i + 1) + '.webp?v=2"></div>'; }).join('') + '</div>';
 }
 function viewVideos() {
   if (!VIDEO_TAB) return viewBP();
