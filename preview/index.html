@@ -1463,7 +1463,7 @@ function viewVideos() {
 // 영상 목록이 20분보다 오래됐으면 뒤에서 새로 받아 옵니다 (앱 첫 화면은 기다리지 않음)
 function refreshVideos(pls) {
   if (MODE === 'demo' || (S.vidAsked && Date.now() - S.vidAsked < 20 * 60 * 1000)) return;
-  if (!pls.some(function (p) { return p.list && (!p.t || Date.now() - p.t > 20 * 60 * 1000); })) return;
+  if (!pls.some(function (p) { return p.list && (!p.t || Date.now() - p.t > (p.err && p.err !== '빈 목록' ? 3 : 20) * 60 * 1000); })) return;
   S.vidAsked = Date.now();
   call('videos').then(function (r) {
     if (!r || !r.playlists) return;

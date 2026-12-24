@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="오늘의 동행">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612240736">
+<link rel="manifest" href="./manifest.webmanifest?v=202612240748">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <script>
@@ -1512,7 +1512,7 @@ function viewVideos() {
 // 영상 목록이 20분보다 오래됐으면 뒤에서 새로 받아 옵니다 (앱 첫 화면은 기다리지 않음)
 function refreshVideos(pls) {
   if (MODE === 'demo' || (S.vidAsked && Date.now() - S.vidAsked < 20 * 60 * 1000)) return;
-  if (!pls.some(function (p) { return p.list && (!p.t || Date.now() - p.t > 20 * 60 * 1000); })) return;
+  if (!pls.some(function (p) { return p.list && (!p.t || Date.now() - p.t > (p.err && p.err !== '빈 목록' ? 3 : 20) * 60 * 1000); })) return;
   S.vidAsked = Date.now();
   call('videos').then(function (r) {
     if (!r || !r.playlists) return;
