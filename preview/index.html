@@ -931,11 +931,11 @@ function ringSVG(pct) {
 }
 
 // 앱 사용법 영상 (통독 시작 전 오늘 탭에만 보임). 유튜브 주소를 그대로 붙여 넣으면 됨. 비우면 안 보임
-const GUIDE_VIDEO = '';
+const GUIDE_VIDEO = 'https://youtu.be/E5oV5cfT3_k';
 function guideVidHTML() {
   const m = /(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/.exec(GUIDE_VIDEO); if (!m) return '';
   return '<div class="month"><h3>앱 사용법 영상</h3></div><button class="vid" style="width:100%;display:block;margin-bottom:14px" data-act="play" data-id="' + m[1] + '" aria-label="앱 사용법 영상 보기">' +
-    '<img alt="" src="https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg" onerror="this.remove()"><div class="ov"><span class="play"></span><span class="lbl">앱 사용법, 영상으로 보기</span></div></button>';
+    '<img alt="" src="https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg" style="opacity:1" onerror="this.remove()"><span class="play"></span></button>';
 }
 function viewToday() {
   const t = today(), st = myStats();
@@ -1220,7 +1220,6 @@ function playInto(btn, id) {
   const box = document.createElement('div'); box.className = 'vid';
   box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="영상"></iframe>';
   btn.replaceWith(box);
-  if (MODE === 'demo') { const n = document.createElement('p'); n.className = 'small muted'; n.style.margin = '6px 2px 0'; n.textContent = '미리보기 화면에서는 영상이 막힐 수 있어요. 구글 Apps Script로 설치한 실제 앱에서는 이 자리에서 바로 재생됩니다.'; box.after(n); }
 }
 
 function anyLiHTML(d) { return d.day > DAYS.length ? psalmLiHTML(d) : liHTML(d); }
