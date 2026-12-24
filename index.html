@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="오늘의 동행">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612240748">
+<link rel="manifest" href="./manifest.webmanifest?v=202612240755">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <script>
@@ -690,9 +690,10 @@ function today() {
 }
 function unlockedCount(t) { t = t || today(); let n = 0; for (let i = 0; i < DAYS.length; i++) if (DAYS[i].date <= t) n = i + 1; else break; return n; }
 function isUnlocked(d) { return d.date <= today(); }
-// 미리보기: 1·2일차는 날짜 전에도 열어 볼 수 있습니다 (읽음 체크는 그날부터)
-const PREVIEW_DAYS = 2;
-function canOpen(d) { return isUnlocked(d) || d.day <= PREVIEW_DAYS; }
+// 미리보기: 1일차(평일)와 첫 토요일 시편(243번)은 날짜 전에도 열어 볼 수 있습니다 (읽음 체크는 그날부터)
+const PREVIEW_DAYS = [1, 243];
+function canOpen(d) { return isUnlocked(d) || PREVIEW_DAYS.indexOf(d.day) >= 0; }
+function previewTipHTML(d) { return isUnlocked(d) ? '' : '<div class="tip" style="margin-bottom:12px">미리 보기예요. 읽음 체크는 ' + fmtMDshort(d.date) + '부터 할 수 있어요.</div>'; }
 function todaysReading() { const t = today(); return DAYS.find(function (d) { return d.date === t; }) || null; }
 function nextReading() { const t = today(); return DAYS.find(function (d) { return d.date > t; }) || null; }
 function myStats() {
@@ -996,8 +997,9 @@ function viewToday() {
       '<div class="folds"><button class="fold-link" data-act="prologue"><span><b>Prologue · 함께 걷는 말씀의 길</b><small>통독을 시작하며 · 담임목사 정준</small></span><i class="chev">›</i></button>' +
       '<button class="fold-link" data-act="tab" data-v="guide"><span><b>통독 길잡이</b><small>한 주의 리듬, 여덟 단계, 자주 묻는 질문</small></span><i class="chev">›</i></button></div>' +
       guideVidHTML() +
-      '<div class="month"><h3>미리 보기</h3><span class="muted small">읽음 체크는 그날부터</span></div><div class="folds" style="margin-bottom:14px">' + DAYS.slice(0, PREVIEW_DAYS).map(function (d) {
-        return '<button class="fold-link" data-act="open" data-day="' + d.day + '"><span><b>' + d.day + '일차 · ' + h(d.title) + '</b><small>' + fmtLong(d.date) + '</small></span><i class="chev">›</i></button>';
+      '<div class="month"><h3>미리 보기</h3><span class="muted small">읽음 체크는 그날부터</span></div><div class="folds" style="margin-bottom:14px">' + PREVIEW_DAYS.map(itemOf).map(function (d) {
+        const ps = d.day > DAYS.length;
+        return '<button class="fold-link" ' + (ps ? 'data-act="psalm" data-n="' + d.n + '"' : 'data-act="open" data-day="' + d.day + '"') + '><span><b>' + (ps ? '토요일 시편 · ' + h(psalmTitle(d)) : d.day + '일차 · ' + h(d.title)) + '</b><small>' + fmtLong(d.date) + '</small></span><i class="chev">›</i></button>';
       }).join('') + '</div>' +
       newColumnCardHTML();
     return html;
@@ -1069,7 +1071,7 @@ function readingHTML(d) {
     }).join('');
   }
   const sg = stageOf(d.day);
-  return (open ? '' : '<div class="tip" style="margin-bottom:12px">미리 보기예요. 읽음 체크는 ' + fmtMDshort(d.date) + '부터 할 수 있어요.</div>') +
+  return previewTipHTML(d) +
     '<div class="day-meta"><span class="day-no">' + d.day + '일차</span><span>' + fmtLong(d.date) + '</span></div>' +
     (sg ? '<div class="stage-tag">' + sg.no + '단계 · ' + h(sg.name) + '</div>' : '') +
     '<h2>' + h(d.title) + '</h2>' +
@@ -1099,7 +1101,7 @@ function navRowHTML(prev, next) {
 function psalmHTML(p) {
   const ch = [];
   for (let c = p.from; c <= p.to; c++) ch.push('<a href="' + bibleUrl() + 'PSA.' + c + '" target="bskorea-bible">' + c + (p.verses ? '편 ' + p.verses + '절' : '편') + '<span aria-hidden="true"> ↗</span></a>');
-  return '<div class="day-meta"><span class="day-no gold">토요일 시편</span><span>' + fmtLong(p.date) + ' · ' + p.n + '번째</span></div>' +
+  return previewTipHTML(p) + '<div class="day-meta"><span class="day-no gold">토요일 시편</span><span>' + fmtLong(p.date) + ' · ' + p.n + '번째</span></div>' +
     '<h2>' + h(psalmTitle(p)) + '</h2>' +
     '<div class="short"><b>렉시오 디비나</b><span>소리 내어 천천히 읽고, 마음에 머무는 한 구절을 붙듭니다.</span></div>' +
     todayVidHTML(p.day) +
@@ -1224,7 +1226,7 @@ async function shareImage(how) {
 const BACK_BTN = '<button type="button" class="backbtn" data-act="closesheet">' + ICON.back + '뒤로가기</button>';
 function openPsalm(n) {
   const p = PSALMS[n - 1]; if (!p) return;
-  if (p.date > today()) { toast(fmtMDshort(p.date) + '에 열려요'); return; }
+  if (!canOpen(p)) { toast(fmtMDshort(p.date) + '에 열려요'); return; }
   $('#layer').innerHTML = '<div class="sheet" id="sheet"><div class="sheet-h">' + BACK_BTN + '</div>' +
     '<div class="body"><div class="card reading psalm">' + psalmHTML(p) + '</div></div></div>';
   document.body.style.overflow = 'hidden';
@@ -1281,10 +1283,10 @@ function liHTML(d) {
 function psalmLiHTML(p) {
   const open = p.date <= today(), isT = p.date === today();
   const on = open && !!S.checks[p.day];
-  return '<div class="li psalm-li ' + (open ? '' : 'locked') + (isT ? ' today' : '') + '">' +
+  return '<div class="li psalm-li ' + (canOpen(p) ? '' : 'locked') + (isT ? ' today' : '') + '">' +
     '<button class="cbox ps ' + (on ? 'on' : (open ? '' : 'lock')) + '" ' + (open ? 'data-act="check" data-day="' + p.day + '" aria-label="시편 ' + p.n + '회 묵상 체크"' : 'disabled aria-label="잠김"') + '></button>' +
     '<div class="d"><b>' + fmtMD(p.date) + '</b>토요일</div>' +
-    '<button class="t" data-act="psalm" data-n="' + p.n + '">' + h(psalmTitle(p)) + '<small' + (isT ? ' style="color:var(--pri)">오늘의 시편' : '>렉시오 디비나') + '</small></button></div>';
+    '<button class="t" data-act="psalm" data-n="' + p.n + '">' + h(psalmTitle(p)) + '<small' + (isT ? ' style="color:var(--pri)">오늘의 시편' : !open && canOpen(p) ? ' style="color:var(--pri)">미리 보기' : '>렉시오 디비나') + '</small></button></div>';
 }
 function planMissHTML(st) { return st.missed.length ? '<span class="pill warn">밀린 ' + st.missed.length + '일</span>' : '<span class="pill">밀린 말씀 없음</span>'; }
 // 읽기표 위쪽 숫자(전체 진행·밀린 날·달별 읽은 수)를 체크하자마자 바꿉니다
