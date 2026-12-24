@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="오늘의 동행">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612240202">
+<link rel="manifest" href="./manifest.webmanifest?v=202612240212">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <script>
@@ -687,6 +687,9 @@ function today() {
 }
 function unlockedCount(t) { t = t || today(); let n = 0; for (let i = 0; i < DAYS.length; i++) if (DAYS[i].date <= t) n = i + 1; else break; return n; }
 function isUnlocked(d) { return d.date <= today(); }
+// 미리보기: 1·2일차는 날짜 전에도 열어 볼 수 있습니다 (읽음 체크는 그날부터)
+const PREVIEW_DAYS = 2;
+function canOpen(d) { return isUnlocked(d) || d.day <= PREVIEW_DAYS; }
 function todaysReading() { const t = today(); return DAYS.find(function (d) { return d.date === t; }) || null; }
 function nextReading() { const t = today(); return DAYS.find(function (d) { return d.date > t; }) || null; }
 function myStats() {
@@ -960,6 +963,10 @@ function viewToday() {
     const dd = diffDays(t, START);
     html += '<div class="card" style="text-align:center"><div class="eyebrow">통독 시작까지</div><div style="font-family:var(--serif);font-size:calc(44px * var(--fs));font-weight:700;color:var(--pri);line-height:1.2;margin:6px 0">D-' + dd + '</div>' +
       '<div class="muted">2027년 1월 1일 금요일, 1일차 마가복음으로 시작합니다.</div><div style="margin-top:10px"><span class="pill gold">1일차 · 마가복음 1:1-2:12</span></div></div>' +
+      installCardHTML('today') +
+      '<div class="month"><h3>미리 보기</h3><span class="muted small">읽음 체크는 그날부터</span></div><div class="folds" style="margin-bottom:14px">' + DAYS.slice(0, PREVIEW_DAYS).map(function (d) {
+        return '<button class="fold-link" data-act="open" data-day="' + d.day + '"><span><b>' + d.day + '일차 · ' + h(d.title) + '</b><small>' + fmtLong(d.date) + '</small></span><i class="chev">›</i></button>';
+      }).join('') + '</div>' +
       '<div class="folds"><button class="fold-link" data-act="prologue"><span><b>Prologue · 함께 걷는 말씀의 길</b><small>통독을 시작하며 · 담임목사 정준</small></span><i class="chev">›</i></button>' +
       '<button class="fold-link" data-act="tab" data-v="guide"><span><b>통독 길잡이</b><small>한 주의 리듬, 여덟 단계, 자주 묻는 질문</small></span><i class="chev">›</i></button></div>' + newColumnCardHTML();
     return html;
@@ -1031,7 +1038,8 @@ function readingHTML(d) {
     }).join('');
   }
   const sg = stageOf(d.day);
-  return '<div class="day-meta"><span class="day-no">' + d.day + '일차</span><span>' + fmtLong(d.date) + '</span></div>' +
+  return (open ? '' : '<div class="tip" style="margin-bottom:12px">미리 보기예요. 읽음 체크는 ' + fmtMDshort(d.date) + '부터 할 수 있어요.</div>') +
+    '<div class="day-meta"><span class="day-no">' + d.day + '일차</span><span>' + fmtLong(d.date) + '</span></div>' +
     (sg ? '<div class="stage-tag">' + sg.no + '단계 · ' + h(sg.name) + '</div>' : '') +
     '<h2>' + h(d.title) + '</h2>' +
     '<div class="short"><b>오늘의 핵심 본문</b><span>' + h(d.short) + '</span></div>' +
@@ -1052,7 +1060,7 @@ function dayNavHTML(day) {
   const prev = DAYS[day - 2], next = DAYS[day];
   return '<div class="daynav">' +
     (prev ? '<button type="button" data-act="open" data-day="' + prev.day + '">‹ ' + prev.day + '일차<small>' + fmtMD(prev.date) + '</small></button>' : '<span></span>') +
-    (next ? '<button type="button" data-act="open" data-day="' + next.day + '" class="nx">' + next.day + '일차 ›<small>' + fmtMD(next.date) + (isUnlocked(next) ? '' : ' · 🔒') + '</small></button>' : '<span></span>') + '</div>';
+    (next ? '<button type="button" data-act="open" data-day="' + next.day + '" class="nx">' + next.day + '일차 ›<small>' + fmtMD(next.date) + (canOpen(next) ? '' : ' · 🔒') + '</small></button>' : '<span></span>') + '</div>';
 }
 function psalmHTML(p) {
   const ch = [];
@@ -1206,7 +1214,7 @@ function checkBtnHTML(d, done, open) {
 }
 function ytId(ref) { return /^[\w-]{11}$/.test(ref) ? ref : null; }
 function videoHTML(v, d, showDay) {
-  const label = v[0], ref = v[1], id = ytId(ref), locked = d && !isUnlocked(d);
+  const label = v[0], ref = v[1], id = ytId(ref), locked = d && !canOpen(d);
   const url = id ? 'https://www.youtube.com/watch?v=' + id : ref;
   if (locked) {
     return '<div><div class="vid locked">' + (id ? '<img alt="" loading="lazy" src="https://i.ytimg.com/vi/' + id + '/mqdefault.jpg" onerror="this.remove()">' : '') +
@@ -1230,10 +1238,10 @@ function playInto(btn, id) {
 function anyLiHTML(d) { return d.day > DAYS.length ? psalmLiHTML(d) : liHTML(d); }
 function liHTML(d) {
   const open = isUnlocked(d), on = open && !!S.checks[d.day], isT = d.date === today();
-  return '<div class="li ' + (open ? '' : 'locked') + (isT ? ' today' : '') + '">' +
+  return '<div class="li ' + (canOpen(d) ? '' : 'locked') + (isT ? ' today' : '') + '">' +
     '<button class="cbox ' + (on ? 'on' : (open ? '' : 'lock')) + '" ' + (open ? 'data-act="check" data-day="' + d.day + '" aria-label="' + d.day + '일차 읽음 체크"' : 'disabled aria-label="잠김"') + '></button>' +
     '<div class="d"><b>' + fmtMD(d.date) + '</b>' + d.day + '일차</div>' +
-    '<button class="t" data-act="open" data-day="' + d.day + '">' + h(d.title) + (isT ? '<small style="color:var(--pri)">오늘의 말씀</small>' : (d.videos.length && open ? '<small>▶ 영상 ' + d.videos.length + '</small>' : '')) + '</button></div>';
+    '<button class="t" data-act="open" data-day="' + d.day + '">' + h(d.title) + (isT ? '<small style="color:var(--pri)">오늘의 말씀</small>' : !open && canOpen(d) ? '<small style="color:var(--pri)">미리 보기</small>' : (d.videos.length && open ? '<small>▶ 영상 ' + d.videos.length + '</small>' : '')) + '</button></div>';
 }
 function psalmLiHTML(p) {
   const open = p.date <= today(), isT = p.date === today();
@@ -1425,7 +1433,7 @@ const FAQ = [
   ['앱처럼 휴대폰 홈 화면에 두고 싶어요', '아이폰: 사파리로 앱 주소를 열고 아래쪽 공유 버튼(네모에 위쪽 화살표) → "홈 화면에 추가". 안드로이드: 크롬으로 열고 오른쪽 위 점 세 개(⋮) → "홈 화면에 추가" 또는 "앱 설치". 카카오톡 안에서 열었다면 먼저 "다른 브라우저로 열기"를 눌러 주세요.'],
   ['묵상 기록은 누가 볼 수 있나요?', '본인만 볼 수 있어요. 묵상 기록은 휴대폰에서 내 비밀번호로 잠근 뒤 보관되어 교회와 목회자도 볼 수 없습니다. 함께 나누고 싶으면 읽기 화면 아래 "묵상 나누기"로 이미지를 만들어 보내 주세요.'],
   ['지난 날을 읽었는데 체크하지 못했어요', '"읽기표" 탭에서 그날을 누르고 "읽음 완료"를 누르면 됩니다. 읽기표 위쪽 "안 읽은 날만"을 누르면 밀린 날만 모아 볼 수 있어요.'],
-  ['내일 본문을 미리 읽을 수 있나요?', '본문은 그날이 되면 열립니다. 미리 읽고 싶으시면 교재로 읽어 두시고, 그날 앱에서 "읽음 완료"를 눌러 주세요.'],
+  ['내일 본문을 미리 읽을 수 있나요?', '본문은 그날이 되면 열립니다. 1·2일차만 통독을 시작하기 전에도 미리 볼 수 있어요. 더 미리 읽고 싶으시면 교재로 읽어 두시고, 그날 앱에서 "읽음 완료"를 눌러 주세요.'],
   ['쉬는 날에는 어떻게 하나요?', '설·추석 연휴 같은 공휴일과 고난주간(3/22~26)에는 평일 통독을 쉽니다. 쉬는 날은 밀린 날을 채우기에 좋은 때예요.'],
   ['글자가 작아요 / 새번역으로 읽고 싶어요', '화면 위쪽 "가가" 버튼을 누르면 글자가 커집니다. 성경 번역은 "나" 탭의 "성경 번역"에서 개역개정과 새번역 중 고를 수 있어요.'],
   ['그만두고 싶어요 (탈퇴)', '"나" 탭 맨 아래 "탈퇴하기"에서 비밀번호를 넣으면 계정과 기록이 모두 지워집니다. 탈퇴하지 않아도 모든 개인정보는 2028년 1월 말에 지웁니다.'],
@@ -1481,7 +1489,7 @@ function refreshVideos(pls) {
 function viewBP() {
   const seen = {}, items = [];
   DAYS.forEach(function (d) { d.videos.forEach(function (v) { if (!seen[v[1]]) { seen[v[1]] = 1; items.push([v, d]); } }); });
-  const open = items.filter(function (x) { return isUnlocked(x[1]); }), locked = items.filter(function (x) { return !isUnlocked(x[1]); });
+  const open = items.filter(function (x) { return canOpen(x[1]); }), locked = items.filter(function (x) { return !canOpen(x[1]); });
   let html = (VIDEO_TAB ? '' : '<button class="linkbtn" data-act="tab" data-v="plan" style="margin:0 4px 10px">‹ 읽기표로 돌아가기</button>') +
     '<p class="muted small" style="margin:0 4px 6px">통독 일정에 맞춰 바이블 프로젝트 영상이 하나씩 열립니다. 지금까지 ' + open.length + '개 / 전체 ' + items.length + '개</p>';
   if (open.length) html += '<div class="vids">' + open.slice().reverse().map(function (x) { return videoHTML(x[0], x[1], true); }).join('') + '</div>';
@@ -1555,7 +1563,7 @@ function openWithdraw() {
 function openDay(day) {
   const d = DAYS[day - 1]; if (!d) return;
   const L = $('#layer');
-  if (!isUnlocked(d)) {
+  if (!canOpen(d)) {
     L.innerHTML = '<div class="modal-bg" data-act="closemodal"><div class="modal" data-stop><h3>🔒 ' + fmtLong(d.date) + '에 열려요</h3><p class="muted" style="margin:0 0 14px">' + d.day + '일차 · ' + h(d.title) + '</p><button class="btn" data-act="closemodal">확인</button></div></div>';
     return;
   }
