@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="오늘의 동행">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest?v=202612240705">
+<link rel="manifest" href="./manifest.webmanifest?v=202612240722">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <script>
@@ -859,6 +859,13 @@ function renderDemoBar() {
 
 /* ───────────────────── 로그인/가입 ───────────────────── */
 let authMode = 'signup';
+// 가입 한 번마다 붙이는 임의 번호. 답이 늦어 다시 보내도 서버가 같은 가입인 줄 알게 함 (적은 내용이 같으면 같은 번호)
+let signupTry = { k: '', rid: '' };
+function signupRid(args) {
+  const k = JSON.stringify([args.name, args.parish, args.district, args.pin]);
+  if (signupTry.k !== k) signupTry = { k: k, rid: Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('') };
+  return signupTry.rid;
+}
 /* 글자 크기: 보통 / 크게 / 아주 크게 (이 휴대폰에 기억) */
 const FONT = { v: [1, 1.15, 1.3], n: ['보통', '크게', '아주 크게'] };
 function fontLevel() { const i = +(store.get('fontscale') || 0); return i >= 0 && i < FONT.v.length ? i : 0; }
@@ -920,14 +927,19 @@ function renderAuth() {
     const args = { name: f.name.value.trim(), parish: f.parish.value, district: needD(f.parish.value) ? f.district.value.trim() : '', pin: f.pin.value.trim() };
     if (!/^\d{4}$/.test(args.pin)) { $('#authErr').textContent = '비밀번호는 숫자 4자리입니다.'; return; }
     if (f.agree && !f.agree.checked) { $('#authErr').textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
-    btn.disabled = true; $('#authErr').textContent = '';
+    if (isSign) args.rid = signupRid(args);
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = isSign ? '가입하는 중이에요…' : '로그인하는 중이에요…'; $('#authErr').textContent = '';
+    const slow = setTimeout(function () { const x = $('#authErr'); if (x) x.textContent = '지금 많은 분이 함께 쓰고 있어요. 창을 닫지 말고 조금만 기다려 주세요.'; }, 8000);
     try {
       const s = await call(authMode, args);
+      signupTry = { k: '', rid: '' };
       await NoteLock.remember(s.id, args.pin);
       S.session = s; store.set('session', s); setUrlLogin(s); loadLocalNotes();
       S.me = { name: s.name, parish: s.parish, district: s.district };
       S.tab = 'today'; renderShell(); refreshState();
-    } catch (err) { $('#authErr').textContent = cleanErr(err); btn.disabled = false; }
+    } catch (err) { $('#authErr').textContent = cleanErr(err); btn.disabled = false; btn.textContent = label; }
+    finally { clearTimeout(slow); }
   });
 }
 
