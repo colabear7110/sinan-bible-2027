@@ -811,7 +811,7 @@ let authMode = 'signup';
 /* 글자 크기: 보통 / 크게 / 아주 크게 (이 휴대폰에 기억) */
 const FONT = { v: [1, 1.15, 1.3], n: ['보통', '크게', '아주 크게'] };
 function fontLevel() { const i = +(store.get('fontscale') || 0); return i >= 0 && i < FONT.v.length ? i : 0; }
-function applyFont(i) { if (i !== undefined) store.set('fontscale', i); document.documentElement.style.setProperty('--fs', FONT.v[fontLevel()]); }
+function applyFont(i) { if (i !== undefined) store.set('fontscale', i); document.documentElement.style.setProperty('--fs', FONT.v[fontLevel()]); showOnSeg(document); }
 function fontBtnHTML() { return '<button type="button" class="fsbtn" data-act="fontcycle" aria-label="글자 크기 바꾸기 (지금: ' + FONT.n[fontLevel()] + ')"><span class="s">가</span><span class="b">가</span></button>'; }
 function fontCardHTML() {
   return '<div class="card"><h3>글자 크기</h3><p class="small muted" style="margin:0 0 10px">글자가 작게 보이면 크게 바꿔 보세요. 위쪽 <b>가가</b> 버튼으로도 바꿀 수 있어요.</p>' +
@@ -897,10 +897,17 @@ function renderTab() {
   $('#topTitle').innerHTML = titles[S.tab];
   v.innerHTML = { today: viewToday, plan: viewPlan, video: viewVideos, guide: viewGuide, me: viewMe }[S.tab]();
   autoGrowAll(v);
+  showOnSeg(v);
   updateDots();
   if (S.tab === 'today') askTodayVid();
   if (S.tab === 'plan') { const el = $('#m-' + (S.planMonth || parts(clampToday()).m)); if (el) el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -8); }
   else window.scrollTo(0, 0);
+}
+// 영상 탭 단추 줄: 다시 그려도 고른 단추가 화면 안(가운데)에 보이게 옆으로 밀어 둠
+function showOnSeg(v) {
+  const seg = v.querySelector('.vseg'), on = seg && seg.querySelector('.on'); if (!on) return;
+  const a = seg.getBoundingClientRect(), b = on.getBoundingClientRect();
+  seg.scrollLeft += (b.left + b.width / 2) - (a.left + a.width / 2);
 }
 function clampToday() { const t = today(); return t < START ? START : (t > END ? END : t); }
 
@@ -1902,7 +1909,7 @@ document.addEventListener('click', function (e) {
     case 'coledit': editColumn(t.dataset.id); break;
     case 'coldel': delColumn(t.dataset.id); break;
     case 'colnew': editColumn(''); break;
-    case 'vidseg': S.vidSeg = +t.dataset.v; renderTab(); break;
+    case 'vidseg': S.vidSeg = +t.dataset.v; { const y = window.scrollY; renderTab(); window.scrollTo(0, y); } break;
     case 'noticeseen': { const n = curNotice(); if (n) store.set('noticeSeen', noticeKey(n)); closeSheet(); } break;
     case 'shownotice': showNotice(t.dataset.id); break;
     case 'noticeall': S.noticeAll = !S.noticeAll; renderTab(); break;
