@@ -1440,7 +1440,7 @@ function churchVidHTML(v, name) {
     '<a class="ext" href="https://www.youtube.com/watch?v=' + h(v.id) + '" target="_blank" rel="noopener">유튜브에서 보기 ↗</a></div>';
 }
 // 아직 주소가 없거나, 재생목록에 공개된 영상이 하나도 없는 '준비 중' 자리
-function plSoon(p) { return !p.list || (!p.videos.length && p.err === '빈 목록'); }
+function plSoon(p) { return !p.list || (!p.videos.length && (p.err === '빈 목록' || p.name === TODAY_PL)); }
 // [시험용 · 실제 배포 때 지울 것] '오늘의 동행' 썸네일 (누를 수 없음). 시험 모드(TEST_TODAY)와 데모·확인용 화면에서만 보임. 그림은 web/soon/ → build-web 이 dist/soon/ 으로 복사
 const SOON = ['1월 1일 금요일, 1일차. 마가복음 1:1-15', '1월 2일 토요일, 토요 시편. 시편 1편', '1월 4일 월요일, 2일차. 마가복음 2:13-17, 3:31-35',
   '1월 5일 화요일, 3일차. 마가복음 4:13-20, 5:21-43', '1월 6일 수요일, 4일차. 마가복음 6:30-44'];
